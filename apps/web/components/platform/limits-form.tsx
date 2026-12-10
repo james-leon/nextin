@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 import { ENTITLEMENT_LIMITS, type EntitlementLimit } from "@nextin/shared/billing";
 import { setLimits } from "@/app/(staff)/admin/actions";
@@ -28,7 +29,12 @@ export function LimitsForm({
   subscriptionId,
   overrides,
   plan,
+  formId,
+  onPending,
 }: {
+  /** Dans une feuille (console, LOT 6b) : formulaire sans carte, envoyé par le bouton du pied de la feuille. */
+  formId?: string;
+  onPending?: (pending: boolean) => void;
   subscriptionId: string;
   overrides: Partial<Record<EntitlementLimit, number | null>>;
   plan: Partial<Record<EntitlementLimit, number | null>>;
@@ -38,13 +44,22 @@ export function LimitsForm({
   const ta = useTranslations("admin");
   const [state, action, pending] = useActionState(setLimits, null);
   const { field, top } = useFormErrors(state);
+  useEffect(() => onPending?.(pending), [pending, onPending]);
   const shown = (v: number | null | undefined) => (v === null ? tb("unlimited").toLowerCase() : v === undefined ? "" : String(v));
   return (
-    <form action={action} noValidate aria-labelledby="limits-title" className="squircle flex flex-col gap-4 rounded-[var(--radius-xl)] bg-grouped-secondary p-5 shadow-card">
-      <h2 id="limits-title" className="text-headline">
-        {t("limitsTitle")}
-      </h2>
-      <p className="-mt-2 text-footnote text-label-secondary">{t("limitsFooter")}</p>
+    <form
+      id={formId}
+      action={action}
+      noValidate
+      aria-labelledby={formId ? undefined : "limits-title"}
+      className={cn("flex flex-col gap-4", formId ? "pt-2" : "squircle rounded-[var(--radius-xl)] bg-grouped-secondary p-5 shadow-card")}
+    >
+      {formId ? null : (
+        <h2 id="limits-title" className="text-headline">
+          {t("limitsTitle")}
+        </h2>
+      )}
+      <p className={cn("text-footnote text-label-secondary", !formId && "-mt-2")}>{t("limitsFooter")}</p>
       <FormError message={top} />
       <input type="hidden" name="subscriptionId" value={subscriptionId} />
       <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 md:grid-cols-2">
@@ -60,9 +75,11 @@ export function LimitsForm({
         ))}
       </div>
       <TextField name="reason" label={t("reason")} hint={t("reasonHint")} maxLength={200} required error={field("reason")} />
-      <Button type="submit" variant="tinted" loading={pending} loadingLabel={ta("saving")} className="self-start">
-        {t("limitsSave")}
-      </Button>
+      {formId ? null : (
+        <Button type="submit" variant="tinted" loading={pending} loadingLabel={ta("saving")} className="self-start">
+          {t("limitsSave")}
+        </Button>
+      )}
     </form>
   );
 }

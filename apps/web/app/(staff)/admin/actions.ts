@@ -19,6 +19,7 @@ import {
   adminCreateOrganizationSchema,
   manualPaymentCancelSchema,
   manualPaymentSchema,
+  adminVoidInvoiceSchema,
 } from "@nextin/shared/schemas";
 import { slugify, templateServices } from "@nextin/shared";
 import type { Json } from "@nextin/shared/database";
@@ -373,4 +374,14 @@ export async function cancelManualPayment(manualPaymentId: string, reason: strin
   revalidatePath("/admin", "layout");
   revalidatePath(`/admin/invoices/${invoiceId}/payment`);
   return { ok: true };
+}
+
+/** « Annuler la facture » (LOT 6b) : facture ouverte seulement, motif journalisé ; refus de la base avec sa raison. */
+export async function voidInvoice(_prev: ActionResult | null, data: FormData): Promise<ActionResult> {
+  const supabase = await platform();
+  const parsed = adminVoidInvoiceSchema.safeParse(formObject(data));
+  if (!parsed.success) return { ok: false, error: "generic", fieldErrors: fieldErrorsFrom(parsed.error, KNOWN) };
+  const { error } = await supabase.rpc("admin_void_invoice", { p_invoice: parsed.data.invoiceId, p_reason: parsed.data.reason });
+  if (error) return dbFailure(error, data);
+  done(sub(parsed.data.subscriptionId));
 }

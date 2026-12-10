@@ -6,7 +6,6 @@ import { Megaphone, SlidersHorizontal } from "lucide-react";
 import { isLocale } from "@nextin/shared/i18n";
 import { AdminPage } from "@/components/admin/admin-page";
 import { CAMPAIGN_TONE } from "@/components/ads/campaign-page";
-import { PlatformNav } from "@/components/platform/platform-sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListIcon, ListRow, ListSection } from "@/components/ui/list";
@@ -52,7 +51,6 @@ export default async function PlatformAdsPage({ searchParams }: { searchParams: 
         </Button>
       }
     >
-      <PlatformNav variant="inline" />
       <nav aria-label={t("title")}>
         <ul role="list" className="flex gap-2 overflow-x-auto">
           {TABS.map((k) => (

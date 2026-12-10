@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { AdminPage } from "@/components/admin/admin-page";
 import { MfaResetForm } from "@/components/platform/mfa-reset-form";
-import { PlatformNav } from "@/components/platform/platform-sidebar";
 import { SettingsForm, type PlatformSettingsValues } from "@/components/platform/settings-form";
 import { CalloutCard } from "@/components/ui/callout-card";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -24,7 +23,6 @@ export default async function PlatformSettingsPage({ searchParams }: { searchPar
   const missing = !values.company_legal_name || !values.company_rc || !values.company_niu;
   return (
     <AdminPage narrow title={t("settingsTitle")} eyebrow={t("title")}>
-      <PlatformNav variant="inline" />
       {saved ? (
         <CalloutCard tone="green" role="status" icon={<CheckCircle2 />}>
           {ta("saved")}

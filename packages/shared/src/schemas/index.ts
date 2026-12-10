@@ -692,6 +692,13 @@ export const manualPaymentCancelSchema = z.object({
   reason: z.string().trim().min(3, "reason_required").max(300),
 });
 
+/** « Annuler la facture » (console, LOT 6b) : facture ouverte, motif de 3 à 200 caractères (journalisé). */
+export const adminVoidInvoiceSchema = z.object({
+  invoiceId: z.uuid("generic"),
+  subscriptionId: z.uuid("generic"),
+  reason: z.string().trim().min(3, "reason_required").max(200, "reason_required"),
+});
+
 /* ─── M10b : publicité ──────────────────────────────────────────────────── */
 
 const AD_SURFACES = ["tv", "app", "game"] as const;

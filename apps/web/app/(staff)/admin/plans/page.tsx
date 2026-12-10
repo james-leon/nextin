@@ -4,7 +4,6 @@ import { Layers, MessageCircle, Plus, Ticket } from "lucide-react";
 import { formatXaf } from "@nextin/shared";
 import { isLocale } from "@nextin/shared/i18n";
 import { AdminPage } from "@/components/admin/admin-page";
-import { PlatformNav } from "@/components/platform/platform-sidebar";
 import { Badge } from "@/components/ui/badge";
 import { ListIcon, ListRow, ListSection } from "@/components/ui/list";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,7 +27,6 @@ export default async function PlansPage() {
   const xaf = (n: number) => formatXaf(n, isLocale(locale) ? locale : "fr");
   return (
     <AdminPage narrow title={t("plansTitle")} eyebrow={t("title")}>
-      <PlatformNav variant="inline" />
       <ListSection footer={t("planNote")}>
         {(plans ?? []).map((p) => (
           <ListRow

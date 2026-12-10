@@ -27,3 +27,13 @@ export function formatShortDay(iso: string, locale: Locale): string {
 export function formatXafPlain(amount: number, locale: Locale): string {
   return formatXaf(amount, locale).replace(/[  ]/g, " ");
 }
+
+/** « 1er déc. » / « 15 nov. » (console, sans l'année), ou en entier avec `long` (« 1er décembre »). Heure de Douala. */
+export function formatDayMonth(iso: string, locale: Locale, long = false): string {
+  const parts = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+    day: "numeric",
+    month: long ? "long" : "short",
+    timeZone: BILLING_TIME_ZONE,
+  }).formatToParts(new Date(iso));
+  return parts.map((p) => (p.type === "day" && p.value === "1" && locale === "fr" ? "1er" : p.value)).join("");
+}
