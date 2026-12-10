@@ -2282,6 +2282,9 @@ export const en: Messages = {
     discountRemaining: "{count, plural, one {on the next invoice} other {on the next # invoices}}",
     pay: "Pay {amount}",
     upgrade: "Upgrade to {plan} · {amount}",
+    payVat: "Pay {amount} · VAT included",
+    upgradeVat: "Upgrade to {plan} · {amount} VAT included",
+    vatNoteRate: "Prices excluding tax, in FCFA; {rate}% VAT added to the invoice. Pay with MTN Mobile Money or Orange Money, no commitment.",
     schedule: "Switch to {plan} at renewal",
     choose: "Choose a plan",
     paying: "Preparing…",
@@ -3081,6 +3084,19 @@ export const en: Messages = {
       pepper: "Chilli pepper",
       peanut: "Peanut",
     },
+  },
+  pushFailure: {
+    unsupported: "This browser does not support notifications. Try an up-to-date Chrome, Edge, Firefox or Safari.",
+    ios_not_installed:
+      "On iPhone and iPad, add NextIn to your Home Screen (Share, then “Add to Home Screen”), then open it from the icon to receive notifications.",
+    denied:
+      "Notifications are blocked for this site. Turn them back on in your browser settings (icon left of the address, Notifications, Allow), then reload the page.",
+    no_service_worker:
+      "Notifications need NextIn's offline service, which is missing or turned off on this device. Reload the page, then try again.",
+    vapid_missing: "Notifications are not available on this service yet. Use WhatsApp or keep this page open.",
+    subscribe_failed: "Your browser could not create the notification subscription. Try again; in private browsing, open a normal window.",
+    server: "The server refused the subscription: {reason}",
+    offline: "No Internet connection. Check your network, then try again.",
   },
   coupon: {
     title: "Discount coupon",

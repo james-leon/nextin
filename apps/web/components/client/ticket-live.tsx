@@ -10,6 +10,7 @@ import { TicketBottomActions } from "@/components/ticket/ticket-bottom-actions";
 import { Badge, LiveIndicator } from "@/components/ui/badge";
 import { CalloutCard } from "@/components/ui/callout-card";
 import { OptionList, OptionRow } from "./option-row";
+import { PushRow } from "./push-row";
 import { TicketHero } from "@/components/ui/ticket-hero";
 import { LiteIntlProvider, useLiteLocale, useLiteT } from "@/lib/i18n/lite";
 import { primeAttention, signalAttention } from "@/lib/client/attention";
@@ -29,7 +30,6 @@ const AlertDialog = lazyComponent(() => import("@/components/ui/alert-dialog").t
 const TicketEnded = lazyComponent(() => import("./ticket-ended").then((m) => m.TicketEnded));
 // « C'est votre tour » plein écran : chargé seulement à l'appel (budget de la page).
 const CalledScreen = lazyComponent(() => import("./called-screen").then((m) => m.CalledScreen));
-const PushAlerts = lazyComponent(() => import("./push-alerts").then((m) => m.PushAlerts), { ssr: false });
 // Ticket à distance seulement : rendu côté serveur s'il sert, jamais téléchargé pour un ticket pris sur place.
 const RemoteTicketCard = lazyComponent(() => import("./remote-ticket-card").then((m) => m.RemoteTicketCard));
 // Publicité et jeux (M10b) : jamais dans le premier chargement.
@@ -61,6 +61,7 @@ export function TicketLive({
   initial,
   whatsappNumber,
   vapidKey,
+  pushUnavailable = null,
   couponBaseUrl,
   gameCards,
 }: {
@@ -70,6 +71,8 @@ export function TicketLive({
   whatsappNumber: string | null;
   /** Clé publique VAPID (web push) ; null : pas de notification sur le téléphone. */
   vapidKey: string | null;
+  /** Raison affichée quand la clé VAPID manque côté serveur (le module des notifications n'est alors pas chargé). */
+  pushUnavailable?: string | null;
   /** Adresse absolue des bons de réduction (`/coupon/`), encodée dans leur QR code. */
   couponBaseUrl: string;
   /** Textes des cartes de jeu et de pub (les autres textes des jeux sont chargés avec la feuille). */
@@ -323,7 +326,7 @@ export function TicketLive({
         </div>
         <div className="flex min-w-0 flex-col gap-4">
         {/* Maquette v2 21 : sous le ticket, deux groupes — être prévenu (WhatsApp, notification), puis l'aide. */}
-        {active && (view.alerts?.whatsapp || whatsappNumber || vapidKey) ? (
+        {active ? (
           <OptionList label={t("alertsSection")}>
             {view.alerts?.whatsapp ? (
               <OptionRow
@@ -342,7 +345,12 @@ export function TicketLive({
                 title={<span className="text-accent-text">{t("whatsapp")}</span>}
               />
             ) : null}
-            {vapidKey ? <PushAlerts token={token} vapidKey={vapidKey} subscribed={!!view.alerts?.push} variant="row" /> : null}
+            {/* Toujours affichée : sans clé VAPID ou sans prise en charge, la ligne donne la raison. */}
+            {vapidKey ? (
+              <PushRow token={token} vapidKey={vapidKey} subscribed={!!view.alerts?.push} />
+            ) : (
+              <OptionRow status color="var(--red-fill)" icon={<Bell />} title={t("pushShort")} subtitle={pushUnavailable} />
+            )}
           </OptionList>
         ) : null}
 

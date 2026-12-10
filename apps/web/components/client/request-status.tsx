@@ -33,11 +33,14 @@ export function RequestStatusView({
   initial,
   captchaSiteKey,
   vapidKey = null,
+  pushUnavailable = null,
 }: {
   token: string;
   initial: RequestView;
   captchaSiteKey: string | null;
   vapidKey?: string | null;
+  /** Raison affichée quand la clé VAPID manque côté serveur (le module des notifications n'est alors pas chargé). */
+  pushUnavailable?: string | null;
 }) {
   const t = useLiteT("client.requestStatus");
   const tr = useLiteT("client.request");
@@ -303,8 +306,14 @@ export function RequestStatusView({
 
         <div className="flex flex-col gap-5">
           {details}
-          {vapidKey && (view.status === "pending" || view.status === "accepted" || view.status === "modified") ? (
-            <PushAlerts token={token} vapidKey={vapidKey} subscribed={false} target="request" hint={t("pushHint")} />
+          {(view.status === "pending" || view.status === "accepted" || view.status === "modified") ? (
+            vapidKey ? (
+              <PushAlerts token={token} vapidKey={vapidKey} subscribed={false} target="request" hint={t("pushHint")} />
+            ) : pushUnavailable ? (
+              <p role="status" data-push-failure="vapid_missing" className="px-4 text-center text-footnote text-label-secondary">
+                {pushUnavailable}
+              </p>
+            ) : null
           ) : null}
         </div>
       </div>

@@ -154,6 +154,7 @@ export default async function BillingPage({
               organizationName={ctx.org.name}
               contact={{ email: o.settings.contact_email, phone: o.settings.contact_phone }}
               openInvoice={o.open_invoice}
+              vatRate={Number(o.settings.vat_rate) || 0}
             />
           ) : null}
 

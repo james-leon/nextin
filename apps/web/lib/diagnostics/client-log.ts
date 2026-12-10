@@ -13,7 +13,7 @@ export const CLIENT_LOG_PER_MINUTE = 10;
 
 export const clientLogSchema = z
   .object({
-    kind: z.enum(["error", "rejection", "sw"]),
+    kind: z.enum(["error", "rejection", "sw", "push"]),
     message: z.string().max(500),
     source: z.string().max(300).optional(),
     line: z.number().int().nonnegative().max(10_000_000).optional(),

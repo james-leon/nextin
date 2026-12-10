@@ -2283,6 +2283,9 @@ export const fr = {
     discountRemaining: "{count, plural, one {sur la prochaine facture} other {sur les # prochaines factures}}",
     pay: "Payer {amount}",
     upgrade: "Passer à {plan} · {amount}",
+    payVat: "Payer {amount} · TVA comprise",
+    upgradeVat: "Passer à {plan} · {amount} TVA comprise",
+    vatNoteRate: "Prix hors taxe en FCFA ; TVA de {rate} % ajoutée à la facture. Paiement par MTN Mobile Money ou Orange Money, sans engagement.",
     schedule: "Passer à {plan} à l'échéance",
     choose: "Choisissez une formule",
     paying: "Préparation…",
@@ -3084,6 +3087,21 @@ export const fr = {
       pepper: "Piment",
       peanut: "Arachide",
     },
+  },
+  /** Raison d'un échec des notifications web push (« Mon ticket », demande en ligne), chargée au premier échec seulement. */
+  pushFailure: {
+    unsupported: "Ce navigateur ne prend pas en charge les notifications. Essayez Chrome, Edge, Firefox ou Safari à jour.",
+    ios_not_installed:
+      "Sur iPhone et iPad, ajoutez NextIn à l'écran d'accueil (Partager, puis « Sur l'écran d'accueil »), puis ouvrez-le depuis l'icône pour recevoir les notifications.",
+    denied:
+      "Notifications refusées pour ce site. Réactivez-les dans les réglages du navigateur (icône à gauche de l'adresse, Notifications, Autoriser), puis rechargez la page.",
+    no_service_worker:
+      "Les notifications ont besoin du service hors ligne de NextIn, absent ou désactivé sur cet appareil. Rechargez la page, puis réessayez.",
+    vapid_missing: "Les notifications ne sont pas encore disponibles sur ce service. Utilisez WhatsApp ou gardez cette page ouverte.",
+    subscribe_failed:
+      "Le navigateur n'a pas pu créer l'abonnement aux notifications. Réessayez ; en navigation privée, ouvrez une fenêtre normale.",
+    server: "Le serveur a refusé l'abonnement : {reason}",
+    offline: "Pas de connexion Internet. Vérifiez votre réseau, puis réessayez.",
   },
   coupon: {
     title: "Bon de réduction",

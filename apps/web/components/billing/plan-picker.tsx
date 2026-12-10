@@ -31,10 +31,12 @@ type Props = {
   contact: { email: string | null; phone: string | null };
   /** Facture ouverte : son total s'affiche sur « Payer » si elle sera réutilisée (`payAmount`). */
   openInvoice?: OpenInvoice | null;
+  /** Taux de TVA de la plateforme : le bouton affiche le total TTC de la facture quand il est > 0. */
+  vatRate?: number;
 };
 
 /** Choix de la formule et de la période ; une seule action principale (payer, monter ou programmer). */
-export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunning, initialPeriod, branches, preferredCode, organizationName, contact, openInvoice }: Props) {
+export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunning, initialPeriod, branches, preferredCode, organizationName, contact, openInvoice, vatRate = 0 }: Props) {
   const t = useTranslations("billing");
   const te = useTranslations("errors");
   const locale = useLocale() as "fr" | "en";
@@ -72,10 +74,16 @@ export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunn
 
   let label = t("choose");
   if (selected && quote) {
-    const amount = xaf(payAmount(quote.total, openInvoice, selected.id, period));
+    const amount = xaf(payAmount(quote.total, openInvoice, selected.id, period, vatRate));
     const isDowngrade = !!current && status === "active" && paidPeriodRunning && selected.base_price_xaf < current.base_price_xaf;
     const isUpgrade = !!current && status === "active" && paidPeriodRunning && selected.base_price_xaf > current.base_price_xaf;
-    label = isDowngrade ? t("schedule", { plan: name(selected) }) : isUpgrade ? t("upgrade", { plan: name(selected), amount }) : t("pay", { amount });
+    // TVA > 0 : montant TTC (celui de la facture), signalé dans le libellé ; TVA à 0 : libellé inchangé.
+    const vat = vatRate > 0;
+    label = isDowngrade
+      ? t("schedule", { plan: name(selected) })
+      : isUpgrade
+        ? t(vat ? "upgradeVat" : "upgrade", { plan: name(selected), amount })
+        : t(vat ? "payVat" : "pay", { amount });
   }
 
   return (
@@ -196,7 +204,7 @@ export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunn
         })}
       </div>
       <p className="px-4 text-footnote text-label-secondary">
-        {t("vatNote")} {status === "active" && paidPeriodRunning ? t("upgradeNote") : null}
+        {vatRate > 0 ? t("vatNoteRate", { rate: vatRate.toLocaleString(locale === "fr" ? "fr-FR" : "en-US") }) : t("vatNote")} {status === "active" && paidPeriodRunning ? t("upgradeNote") : null}
       </p>
 
       {/* `contents` : la barre colle au bas de la section (le formulaire ne crée pas de boîte). */}
