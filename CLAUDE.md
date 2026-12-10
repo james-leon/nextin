@@ -61,6 +61,15 @@ Tests et dev **contre le Supabase local** : préfixer par `node scripts/local-en
 ## Design — Apple Human Interface Guidelines (obligatoire, refonte v2)
 Référence de style : **maquettes v2** `design/mockups/v2/` (README + 26 fichiers, validées par Leonel ; elles remplacent les maquettes 01 à 09). Elles donnent le style, la hiérarchie et les états ; jamais la logique, les RPC ni les règles de sécurité, de données ou de budget (en cas de conflit, la règle gagne et l'écart est noté). Vitrine : `/design` (`components/design/design-showcase.tsx`). Tokens : `apps/web/app/globals.css`.
 - **Principes** : clarté, déférence au contenu. **Une action principale par écran.** Beaucoup d'espace blanc, hiérarchie typographique forte. Textes courts et concrets (« Allez au Cabinet 2 »).
+- **Les 8 principes** (HIG, « Design principles », réintroduits le 8 juin 2026 ; une vérification chacun dans `docs/NEXTIN_UX_STANDARDS.md` §7) :
+  - **Utilité** : l'écran sert une seule tâche importante, rien d'inutile.
+  - **Autonomie** : aucune voie sans issue ; toute action destructive annulable ou confirmée ; un parcours guidé peut être quitté ou passé.
+  - **Responsabilité** : une phrase explique pourquoi **avant** toute demande d'autorisation du navigateur (notifications, position, caméra), et la demande ne part qu'au geste de l'utilisateur (sauf autorisation déjà donnée : `cameraGranted`, `positionGranted`) ; on ne collecte que le nécessaire. Test `e2e/permissions.spec.ts`.
+  - **Familiarité** : retour visible à chaque action ; ce qui est affiché correspond exactement à ce qui va se passer (montants, états, libellés de boutons).
+  - **Flexibilité** : en plus des critères existants (axe, texte à 200 %, clavier, FR/EN, clair/sombre, 5 tailles), parcours vérifié sur téléphone Android d'entrée de gamme en 3G (émulation Playwright au minimum : `emulate3G` de `e2e/client.spec.ts`).
+  - **Simplicité** : mots exacts, une action principale, hiérarchie nette.
+  - **Savoir-faire** : vérification sur un vrai téléphone avant de déclarer un écran terminé (appareil noté dans le résumé du lot).
+  - **Émotion** : erreurs et écrans vides rédigés avec soin ; jamais de message générique quand la raison est connue.
 - **Police système** : `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`font-sans`), aucun fichier de police, pas de `next/font`. Numéros de ticket et grands chiffres : `font-rounded` (`ui-rounded` puis la pile système), appliqué d'office à `text-ticket-number`, `text-hero`, `text-display`.
 - **Typo** : échelle iOS en `rem` (suit la taille de texte de l'utilisateur) : `text-large-title` 34, `text-title1` 28, `text-title2` 22, `text-title3` 20, `text-headline` 17 semibold, `text-body` 17, `text-callout` 16, `text-subheadline` 15, `text-footnote` 13, `text-caption` 12, `text-hero` pour le numéro de ticket. Chiffres alignés : `tabular`.
 - **Aplats** : aucun dégradé ni ombre dans l'interface (`shadow-card` = aucune ombre), sauf le vert plein écran « C'est votre tour » et le flash d'appel de l'écran TV. Ombre réservée à ce qui flotte (feuilles, menus, toasts : `shadow-floating`).
@@ -245,3 +254,16 @@ Référence de style : **maquettes v2** `design/mockups/v2/` (README + 26 fichie
 
 ## Tests exigés à chaque module
 Vitest (logique), pgTAP (RLS / RPC), Playwright (parcours du module, axe, cibles tactiles), captures dans `docs/captures/<module>/`, données de démo à jour, note `docs/modules/<module>.md`.
+
+## Résumé de fin de lot (modèle)
+Tests lancés et résultats, migrations à pousser, actions manuelles de Leonel, écarts assumés avec les maquettes, puis une ligne par principe HIG (✓ vérifié, ✗ écart expliqué, — sans objet) :
+```
+Utilité ✓ …
+Autonomie ✓ …
+Responsabilité ✓ …
+Familiarité ✓ …
+Flexibilité ✓ … (3G émulée : …)
+Simplicité ✓ …
+Savoir-faire ✓ … (appareil : …, ou « non vérifié sur appareil »)
+Émotion ✓ …
+```

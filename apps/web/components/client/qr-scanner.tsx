@@ -6,14 +6,15 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, Flashlight, Keyboard, QrCode } from "lucide-react";
 import { useLiteT } from "@/lib/i18n/lite";
 import { entryCodeFromScan } from "@/lib/client/entry-code";
-import { useQrCamera } from "@/lib/client/qr-camera";
+import { cameraGranted, useQrCamera } from "@/lib/client/qr-camera";
 
 const glass = "pressable inline-flex h-11 items-center gap-2 rounded-full bg-white/18 px-4 text-subheadline font-semibold text-white [&_svg]:size-5 [&_svg]:stroke-2";
 
 /**
  * Scanner plein écran (maquette v2 02), toujours sombre : vue de la caméra arrière, cadre de visée, consigne et
- * boutons « verre » en bas (saisir le code, lampe si l'appareil la propose). La caméra démarre seule ; si le
- * navigateur la refuse, un message explique quoi faire et le cadre redevient un bouton. Décodage natif
+ * boutons « verre » en bas (saisir le code, lampe si l'appareil la propose). La caméra démarre seule si elle est déjà
+ * autorisée ; sinon une phrase dit à quoi elle sert et le cadre est le bouton qui la demande (jamais d'invite du
+ * navigateur sans explication). Si le navigateur la refuse, un message explique quoi faire. Décodage natif
  * (BarcodeDetector) ou, à défaut, jsQR chargé seulement à ce moment-là. La caméra exige une page sécurisée (https).
  */
 export function QrScanner() {
@@ -26,8 +27,10 @@ export function QrScanner() {
   });
 
   useEffect(() => {
-    void start();
-    // Démarrage unique à l'ouverture ; la caméra est coupée en quittant la page (useQrCamera).
+    void cameraGranted().then((granted) => {
+      if (granted) void start();
+    });
+    // Démarrage unique à l'ouverture, seulement sans invite ; la caméra est coupée en quittant la page (useQrCamera).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,7 +74,7 @@ export function QrScanner() {
         <p className="text-headline">{t("aimTitle")}</p>
         <p className="text-footnote text-white/80">{t("aimBody")}</p>
         <p role="status" aria-live="polite" className="text-footnote text-white empty:hidden">
-          {message}
+          {message ?? (scanning ? null : t("cameraWhy"))}
         </p>
         <div className="mt-2.5 flex items-center justify-center gap-2.5">
           <Link href="/c" prefetch={false} className={glass}>

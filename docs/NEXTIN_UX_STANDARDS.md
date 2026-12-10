@@ -117,3 +117,31 @@ Chaque écran qui affiche des données prévoit ces 5 états :
 6. Budget de 200 Ko respecté pour les pages client.
 7. Toute navigation donne une réaction visible en moins de 100 ms (ligne pressée + indicateur sur le lien, barre de
    progression au-delà de 150 ms). Jamais d'écran qui semble figé.
+
+### Les 8 principes Apple (HIG « Design principles », réintroduits le 8 juin 2026)
+
+Une vérification par principe, pour chaque écran ; le résumé de fin de lot en donne le résultat ligne par ligne
+(modèle dans `CLAUDE.md`, « Résumé de fin de lot »).
+
+| Principe | Vérification sur l'écran |
+|---|---|
+| **Utilité** | L'écran sert une seule tâche importante ; rien d'inutile (chaque bloc répond à « à quoi ça sert ici ? »). |
+| **Autonomie** | Aucune voie sans issue (retour, « Annuler », lien vers la suite) ; toute action destructive est annulable (« Annuler » 5 s) ou confirmée ; un parcours guidé (étapes, démarrage) peut être quitté ou passé. |
+| **Responsabilité** | Une phrase explique pourquoi **avant** toute demande d'autorisation du navigateur (notifications, position, caméra) ; la demande ne part qu'au geste de l'utilisateur, sauf autorisation déjà donnée ; on ne collecte que le nécessaire (test `e2e/permissions.spec.ts`). |
+| **Familiarité** | Retour visible à chaque action ; ce qui est affiché correspond exactement à ce qui va se passer (montants TTC, états, libellés des boutons). |
+| **Flexibilité** | Critères 2 à 5 ci-dessus (axe, clavier, texte à 200 %, FR/EN, clair/sombre, 5 tailles) **et** parcours vérifié sur téléphone Android d'entrée de gamme en 3G (émulation Playwright au minimum). |
+| **Simplicité** | Mots exacts, une action principale, hiérarchie nette (§3). |
+| **Savoir-faire** | Vérifié sur un vrai téléphone avant de dire « terminé » ; l'appareil est noté dans le résumé du lot. |
+| **Émotion** | Erreurs et écrans vides rédigés avec soin ; jamais de message générique quand la raison est connue (`dbFailure`, raisons de `pushFailure`). |
+
+Autorisations demandées aujourd'hui, et la phrase qui les précède :
+
+| Autorisation | Écran | Phrase affichée avant |
+|---|---|---|
+| Notifications | « Mon ticket » (ligne « Recevoir une notification ») | « Pour être prévenu de votre tour, même écran verrouillé » |
+| Notifications | Suivi d'une demande de rendez-vous (`/r/…`) | « Réponse de l'accueil et rappels, en plus de l'e-mail. » |
+| Position | « À proximité » | « Activez la position pour les classer par distance et savoir quand partir. Elle reste sur votre appareil : NextIn ne l'enregistre jamais. » |
+| Position | Ticket à distance (`/b/…`) | « Votre position sert seulement à estimer le trajet ; elle n'est pas enregistrée. » (ou la distance maximale) |
+| Position | Fiche d'agence (personnel) | « Sert aux « établissements à proximité ». Utilisez votre position sur place. » |
+| Caméra | Scanner (`/scan`) : démarre seule seulement si déjà autorisée | « La caméra sert seulement à lire le QR code ; rien n'est enregistré. » |
+| Caméra | Validation des bons (`/ads/redeem`) | « La caméra sert seulement à lire le QR code du bon ; rien n'est enregistré. » |

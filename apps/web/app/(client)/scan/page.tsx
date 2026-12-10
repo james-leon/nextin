@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Scanner (maquette v2 02) : toujours sombre, comme l'appareil photo ; la caméra démarre seule, le cadre se resserre
+ * Scanner (maquette v2 02) : toujours sombre, comme l'appareil photo ; la caméra démarre seule si elle est déjà autorisée (sinon après une phrase d'explication et un toucher), le cadre se resserre
  * et le téléphone vibre quand le code est lu. « Saisir le code » en secours si la caméra ne marche pas.
  */
 export default function ScanPage() {

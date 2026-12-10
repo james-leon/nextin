@@ -6,6 +6,18 @@ type Detector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: str
 export type QrCameraPhase = "idle" | "scanning" | "denied" | "unavailable" | "invalid";
 
 /**
+ * Caméra déjà autorisée : elle peut démarrer sans invite du navigateur. Sinon (à demander, ou navigateur qui ne le
+ * dit pas), l'écran explique d'abord à quoi elle sert et attend un toucher (principe « Responsabilité »).
+ */
+export async function cameraGranted(): Promise<boolean> {
+  try {
+    return (await navigator.permissions?.query({ name: "camera" as PermissionName }))?.state === "granted";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Caméra arrière et décodage de QR code (BarcodeDetector natif, sinon jsQR chargé à la demande). `accept` reçoit
  * chaque texte lu : `true` arrête la caméra (code reconnu), `false` signale un QR code étranger et continue.
  * La caméra exige une page sécurisée (https) : sinon `unavailable`, et l'interface propose la saisie du code.

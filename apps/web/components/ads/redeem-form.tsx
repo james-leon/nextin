@@ -131,7 +131,7 @@ function RedeemRound({ initialCode, onAnother }: { initialCode: string; onAnothe
         <span className="absolute inset-x-0 bottom-3 text-center text-footnote text-white">{t("scanAim")}</span>
       </div>
       <p role="status" aria-live="polite" className="px-4 text-footnote text-label-secondary empty:hidden">
-        {cameraMessage}
+        {cameraMessage ?? (scanning ? null : t("scanWhy"))}
       </p>
       <form ref={formRef} action={action} noValidate className="flex flex-col gap-4" id="redeem-check">
         <FormError message={top} />
