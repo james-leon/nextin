@@ -331,15 +331,20 @@ test.describe("M10a — abonnements et paiements", () => {
 
     await page.goto(`/admin/subscriptions/${sub!.id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Clinique Console" })).toBeVisible();
-    const grant = page.locator("form").filter({ has: page.getByRole("heading", { name: "Offrir des jours" }) });
+    // LOT 6b : chaque action s'ouvre dans une feuille, motif obligatoire.
+    await page.getByRole("button", { name: "Offrir des jours" }).click();
+    const grant = page.getByRole("dialog", { name: "Offrir des jours" });
     await grant.getByLabel("Jours").fill("10");
     await grant.getByLabel("Motif").fill("Geste commercial");
     await grant.getByRole("button", { name: "Offrir" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Action enregistrée et journalisée." })).toBeVisible();
     await expect(page.getByText("Jours offerts")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("Utilisation du mois")).toBeVisible();
 
     // Limites sur mesure (client sur devis) : journalisées, appliquées par la base.
-    const limits = page.locator("form").filter({ has: page.getByRole("heading", { name: "Limites sur mesure" }) });
+    await page.getByRole("button", { name: "Limites sur mesure" }).click();
+    const limits = page.getByRole("dialog", { name: "Limites sur mesure" });
     await limits.getByLabel("Tickets par mois").fill("20000");
     await limits.getByLabel("Utilisateurs").fill("illimité");
     await limits.getByLabel("Motif").fill("Client sur devis");
@@ -349,6 +354,21 @@ test.describe("M10a — abonnements et paiements", () => {
     expect(ent.tickets_per_month).toBe(20000);
     expect(ent.max_users).toBeNull();
     await expectAccessible(page);
+
+    // « Annuler la facture » (LOT 6b) : facture ouverte, motif obligatoire, journalisée.
+    const { data: inv } = await admin.rpc("issue_invoice", { p_subscription: sub!.id });
+    const number = (inv as unknown as { number: string }).number;
+    await page.reload();
+    await page.getByRole("button", { name: `Annuler la facture ${number}` }).click();
+    const voidSheet = page.getByRole("dialog", { name: `Annuler la facture ${number} ?` });
+    await voidSheet.getByRole("button", { name: "Annuler la facture" }).click();
+    await expect(voidSheet.getByText("Indiquez un motif (3 caractères au moins).")).toBeVisible();
+    await voidSheet.getByLabel("Motif (journalisé)").fill("Erreur de saisie");
+    await voidSheet.getByRole("button", { name: "Annuler la facture" }).click();
+    await expect(page.getByText("Annulée par Wintek")).toBeVisible();
+    await expect(page.getByText("Facture annulée")).toBeVisible();
+    const { data: voided } = await admin.from("invoices").select("status, void_reason").eq("number", number).single();
+    expect(voided).toEqual({ status: "void", void_reason: "admin" });
 
     // Un établissement n'a pas accès à la console.
     const staffPage = await page.context().browser()!.newContext().then((c) => c.newPage());
