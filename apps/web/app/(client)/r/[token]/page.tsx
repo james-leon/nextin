@@ -29,17 +29,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RequestStatusPage({ params }: Params) {
   const { token } = await params;
   const { data } = TOKEN.test(token) ? await callRpc<RequestView | null>("get_appointment_request", { p_token: token }) : { data: null };
-  if (data)
+  if (data) {
+    const vapidKey = runtimeEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY") || null;
+    // Clé VAPID absente côté serveur : la raison est donnée par la page (sans charger le module des notifications).
+    const pushUnavailable = vapidKey ? null : (await getTranslations("pushFailure"))("vapid_missing");
     return (
       <LiteMessages paths={["client.request", "client.requestStatus", "errors"]}>
         <RequestStatusView
           token={token}
           initial={data}
           captchaSiteKey={captchaConfig().siteKey}
-          vapidKey={runtimeEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY") || null}
+          vapidKey={vapidKey}
+          pushUnavailable={pushUnavailable}
         />
       </LiteMessages>
     );
+  }
   const t = await getTranslations("client.requestStatus");
   return (
     <main className="min-h-dvh pb-40">

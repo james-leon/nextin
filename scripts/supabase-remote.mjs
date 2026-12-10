@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Commandes vers le projet Supabase DISTANT (multiplateforme) : `link` ou `push`.
+// CLI du dépôt lancée par Node, sans npx (Windows compris).
 // Lit SUPABASE_PROJECT_REF et SUPABASE_DB_PASSWORD dans l'environnement (jamais dans le code).
-import { spawnSync } from "node:child_process";
+import { runSupabase } from "./supabase-cli.mjs";
 
 const action = process.argv[2];
 const ref = process.env.SUPABASE_PROJECT_REF;
@@ -16,7 +17,7 @@ if (!ref || !password) {
 }
 const args =
   action === "link"
-    ? ["supabase", "link", "--project-ref", ref, "--password", password]
-    : ["supabase", "db", "push", "--password", password];
-const r = spawnSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
-process.exit(r.status ?? 1);
+    ? ["link", "--project-ref", ref, "--password", password]
+    : ["db", "push", "--password", password];
+// CLI du projet lancée directement (sans npx ni shell) : voir scripts/supabase-cli.mjs.
+process.exit(runSupabase(args));

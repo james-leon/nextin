@@ -256,6 +256,9 @@ test.describe("M10b — publicité, jeux et bons de réduction", () => {
     await page.keyboard.up("ArrowLeft");
     await expectAccessible(page);
 
+    // Partie déterministe : plus aucun objet au hasard (sinon une pièce attrapée en chemin fausse les scores attendus).
+    await page.evaluate(() => (window as unknown as { __skyCatch: { calm: () => void } }).__skyCatch.calm());
+
     // Obstacle touché : une vie en moins.
     const place = (type: "coin" | "gem" | "enemy") =>
       page.evaluate((t) => (window as unknown as { __skyCatch: { place: (t: string) => void } }).__skyCatch.place(t), type);

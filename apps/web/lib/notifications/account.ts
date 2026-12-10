@@ -39,8 +39,25 @@ function outcome(r: SendResult, attempt: number): AccountOutcome {
   return { status: "failed", error: r.error, retryIn: r.retryable && attempt < 3 ? retryDelaySeconds(attempt) : null };
 }
 
+/**
+ * Détails de l'e-mail (maquette 26) lus par l'expéditeur : facture payée (formule, date, moyen, mentions légales du
+ * vendeur) et plus petite extension de quota en vente. Jamais enregistrés dans la file.
+ */
+export type AccountEmailExtra = Pick<AccountMessageData, "plan" | "paid_on" | "method" | "legal" | "pack_quantity">;
+
+/** Liens de l'e-mail : facture PDF (établissement ou annonceur), formules et extensions de la page Abonnement. */
+export function accountEmailLinks(m: ClaimedAccountMessage): Pick<AccountMessageData, "invoice_link" | "plans_link" | "extension_link"> {
+  const invoice = m.payload.invoice_id;
+  const billing = m.organization_id ? `/app/o/${m.organization_id}/billing` : null;
+  return {
+    invoice_link: invoice ? absoluteUrl(billing ? `${billing}/invoices/${invoice}` : `/ads/invoices/${invoice}`) : null,
+    plans_link: billing ? absoluteUrl(`${billing}#plans`) : null,
+    extension_link: billing ? absoluteUrl(`${billing}#quota`) : null,
+  };
+}
+
 /** Envoie un message du compte (aucune écriture en base ici ; le texte n'est jamais enregistré). */
-export async function sendAccountMessage(m: ClaimedAccountMessage, providers: Providers): Promise<AccountOutcome> {
+export async function sendAccountMessage(m: ClaimedAccountMessage, providers: Providers, extra: AccountEmailExtra = {}): Promise<AccountOutcome> {
   if (m.kind === "invoice_available") return { status: "skipped", error: "unsupported" };
   if (m.kind === "phone_code" && !m.payload.code) return { status: "skipped", error: "code_cleared" };
   const data: AccountMessageData = { ...m.payload, link: accountLink(m) };
@@ -61,8 +78,8 @@ export async function sendAccountMessage(m: ClaimedAccountMessage, providers: Pr
     }
     case "email": {
       if (!m.to_email) return { status: "skipped", error: "no_email" };
-      const mail = accountEmail(m.kind, m.locale, data);
-      return outcome(await providers.email.send(m.to_email, mail.subject, mail.text), m.attempt);
+      const mail = accountEmail(m.kind, m.locale, { ...data, ...extra, ...accountEmailLinks(m) });
+      return outcome(await providers.email.send(m.to_email, mail.subject, mail.text, mail.html), m.attempt);
     }
   }
 }

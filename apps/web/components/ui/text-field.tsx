@@ -28,6 +28,19 @@ export function FormGroup({ children, className, label }: { children: ReactNode;
   );
 }
 
+/** Groupe de champs façon Réglages d'iPhone : en-tête en petites capitales, `FormGroup`, note dessous. */
+export function FormSection({ id, title, footer, children }: { id: string; title: string; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-1.5">
+      <h2 id={id} className="px-4 text-footnote uppercase text-label-secondary">
+        {title}
+      </h2>
+      <FormGroup>{children}</FormGroup>
+      {footer ? <p className="px-4 text-footnote text-label-secondary">{footer}</p> : null}
+    </section>
+  );
+}
+
 /** Champ de saisie iOS : libellé au-dessus, aide ou erreur en dessous, reliés par aria-describedby. */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   { label, hint, error, trailing, leading, grouped, className, id: idProp, ...props },

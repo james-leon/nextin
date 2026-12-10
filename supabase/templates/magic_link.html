@@ -1,0 +1,37 @@
+{{ if eq (printf "%v" .Data.locale) "en" }}<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Your NextIn sign-in code</title></head>
+<body style="margin:0;padding:0;background:#F7F9FC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0B1B2B">
+<div style="display:none;max-height:0;overflow:hidden">Valid for 10 minutes. Do not share it.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F9FC"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td style="padding:0 6px 14px;font-size:18px;font-weight:800;color:#0D2C54"><img src="{{ .SiteURL }}/icons/apple-touch-icon.png" width="26" height="26" alt="" style="display:inline-block;width:26px;height:26px;border-radius:7px;vertical-align:middle;border:0"> <span style="vertical-align:middle">NextIn</span></td></tr>
+<tr><td style="padding:24px 22px;border:1px solid #E8EDF4;border-radius:20px;background:#FFFFFF">
+<h1 style="margin:0 0 8px;font-size:21px;line-height:1.25;font-weight:700;color:#0B1B2B">Your sign-in code</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#3C4A5C">Enter this code in NextIn to sign in. It also lets you choose a new password if you forgot yours.</p>
+<div style="margin:0 0 16px;padding:16px 10px;border-radius:14px;background:#F1F4F9;text-align:center;font-size:32px;line-height:1;font-weight:800;letter-spacing:9px;color:#0D2C54;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">{{ .Token }}</div>
+<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#5B6676">It expires in 10 minutes. For your security, do not share it with anyone.</p>
+<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#5B6676">Didn&#39;t request anything? Ignore this email: no one can sign in without this code.</p>
+</td></tr>
+<tr><td style="padding:12px 6px 0;font-size:11px;line-height:1.5;color:#5B6676">NextIn by Wintek · Douala, Cameroon<br>You are receiving this email because a sign-in was requested with this address.</td></tr>
+</table></td></tr></table>
+</body>
+</html>{{ else }}<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Votre code de connexion NextIn</title></head>
+<body style="margin:0;padding:0;background:#F7F9FC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0B1B2B">
+<div style="display:none;max-height:0;overflow:hidden">Valable 10 minutes. Ne le communiquez à personne.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F9FC"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td style="padding:0 6px 14px;font-size:18px;font-weight:800;color:#0D2C54"><img src="{{ .SiteURL }}/icons/apple-touch-icon.png" width="26" height="26" alt="" style="display:inline-block;width:26px;height:26px;border-radius:7px;vertical-align:middle;border:0"> <span style="vertical-align:middle">NextIn</span></td></tr>
+<tr><td style="padding:24px 22px;border:1px solid #E8EDF4;border-radius:20px;background:#FFFFFF">
+<h1 style="margin:0 0 8px;font-size:21px;line-height:1.25;font-weight:700;color:#0B1B2B">Votre code de connexion</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#3C4A5C">Saisissez ce code dans NextIn pour vous connecter. Il sert aussi à choisir un nouveau mot de passe si vous l&#39;avez oublié.</p>
+<div style="margin:0 0 16px;padding:16px 10px;border-radius:14px;background:#F1F4F9;text-align:center;font-size:32px;line-height:1;font-weight:800;letter-spacing:9px;color:#0D2C54;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">{{ .Token }}</div>
+<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#5B6676">Il expire dans 10 minutes. Pour votre sécurité, ne le communiquez à personne.</p>
+<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#5B6676">Vous n&#39;avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.</p>
+</td></tr>
+<tr><td style="padding:12px 6px 0;font-size:11px;line-height:1.5;color:#5B6676">NextIn par Wintek · Douala, Cameroun<br>Vous recevez cet e-mail car une connexion a été demandée avec cette adresse.</td></tr>
+</table></td></tr></table>
+</body>
+</html>{{ end }}

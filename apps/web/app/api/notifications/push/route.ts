@@ -4,6 +4,9 @@ import { dispatchNotifications } from "@/lib/notifications/dispatcher";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { json } from "@/lib/tv/http";
 
+/** Codes renvoyés au navigateur (liste fermée, dictionnaire `errors`) : la page affiche la vraie raison du refus. */
+const REASONS = ["not_found", "rate_limited", "invalid_subscription", "invalid_state"] as const;
+
 /**
  * POST /api/notifications/push — abonnement web push du téléphone au ticket ou à la demande de rendez-vous en ligne
  * (jeton du lien personnel). La confirmation d'un ticket part aussitôt par la file d'envoi. 5 abonnements par heure.
@@ -18,7 +21,8 @@ export async function POST(request: NextRequest) {
   const { error } = target === "request" ? await admin.rpc("register_request_push_contact", args) : await admin.rpc("register_push_contact", args);
   if (error) {
     const code = error.message === "not_found" ? 404 : error.message === "rate_limited" ? 429 : 400;
-    return json({ ok: false, error: code === 429 ? "rate_limited" : "generic" }, code);
+    const reason = (REASONS as readonly string[]).includes(error.message) ? error.message : "generic";
+    return json({ ok: false, error: reason }, code);
   }
   after(() => dispatchNotifications({ budgetMs: 5_000 }).catch(() => undefined));
   return json({ ok: true }, 201);

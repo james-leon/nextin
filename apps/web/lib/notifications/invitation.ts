@@ -14,6 +14,9 @@ export async function sendInvitationEmail(input: {
   role: InvitationRole;
   locale: string | null | undefined;
   byWintek?: boolean;
+  /** Personne qui invite et agence (affichées dans l'e-mail), si connues. */
+  inviter?: string | null;
+  branch?: string | null;
 }): Promise<{ mailSent: boolean; link: string }> {
   const link = absoluteUrl(`/invite/${input.token}`);
   const mail = invitationEmail(input.locale === "en" ? "en" : "fr", {
@@ -22,6 +25,8 @@ export async function sendInvitationEmail(input: {
     link,
     validDays: 7,
     byWintek: input.byWintek,
+    inviter: input.inviter,
+    branch: input.branch,
   });
   try {
     const r = await getProviders().email.send(input.to, mail.subject, mail.text, mail.html);

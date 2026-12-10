@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { payAmount } from "./pay-amount";
+import { payAmount, withVat } from "./pay-amount";
 import type { OpenInvoice } from "./types";
 
 const open: OpenInvoice = {
@@ -29,5 +29,23 @@ describe("payAmount", () => {
   it("aucune facture ouverte : prix du devis", () => {
     expect(payAmount(59_900, null, "business", "monthly")).toBe(59_900);
     expect(payAmount(59_900, undefined, "business", "monthly")).toBe(59_900);
+  });
+
+  it("TVA > 0 : total TTC comme la facture émise", () => {
+    expect(payAmount(59_900, null, "business", "monthly", 19.25)).toBe(59_900 + 11_531);
+    // Facture ouverte réutilisée : son total, déjà TTC.
+    expect(payAmount(59_900, { ...open, total_xaf: 71_431 }, "business", "monthly", 19.25)).toBe(71_431);
+  });
+
+  it("TVA à 0 : rien ne change", () => {
+    expect(payAmount(59_900, null, "business", "monthly", 0)).toBe(59_900);
+    expect(withVat(29_900, 0)).toBe(29_900);
+  });
+
+  it("arrondi identique à issue_invoice (round numeric)", () => {
+    // 29 900 × 19,25 % = 5 755,75 → 5 756.
+    expect(withVat(29_900, 19.25)).toBe(35_656);
+    // 10 × 5 % = 0,5 → 1 (demi vers le haut).
+    expect(withVat(10, 5)).toBe(11);
   });
 });

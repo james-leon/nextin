@@ -95,6 +95,12 @@ test.describe("B5 — double authentification", () => {
   test("console Wintek : session fermée après 30 minutes sans requête", async ({ page, context }, info) => {
     test.skip(info.project.name !== "desktop", "console Wintek ; une taille suffit");
     const wintek = await platformAdmin();
+    // Préchargements des liens de la console bloqués : chacun passe par le proxy et relance le délai, et ceux qui
+    // arrivent après le cookie ci-dessous (CI lente) l'écrasaient. Next.js retire leurs en-têtes avant le proxy,
+    // qui ne peut pas les distinguer d'une navigation ; on teste donc seulement les requêtes de l'utilisateur.
+    await page.route("**/admin/**", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.continue(),
+    );
     await page.goto("/login?next=%2Fadmin");
     await signInViaUi(page, wintek.email);
     await page.waitForURL(/\/admin(\/|$)/);

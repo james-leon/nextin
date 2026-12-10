@@ -62,7 +62,23 @@ export type NotificationData = {
   /** Heure de retour du praticien en retard, « 10:30 ». */
   lateUntil: string | null;
   /** Rendez-vous (M5b) : date et heure locales déjà formatées, praticien (« Dr Mbarga »). */
-  appointment?: { date: string; time: string; practitioner: string } | null;
+  appointment?: {
+    date: string;
+    time: string;
+    practitioner: string;
+    /** E-mails (maquette 26) : carte date (« Mer. », « 18 », « Nov. »), service, établissement, adresse de l'agence. */
+    weekday?: string;
+    day?: string;
+    month?: string;
+    service?: string;
+    organization?: string;
+    address?: string | null;
+    /** Créneau court (« mer. 18 nov. · 15:30 ») et créneau demandé par le patient, s'il diffère. */
+    slot?: string;
+    requested?: string | null;
+    /** Page du rendez-vous (`/r/<jeton>`) : sans elle, pas de bouton « Voir mon rendez-vous ». */
+    page?: boolean;
+  } | null;
   /** Ticket à distance (M9) : places de recul si la présence n'est pas confirmée. */
   penaltyPlaces?: number | null;
   /** Demande de rendez-vous (M9) : code de vérification et motif d'un refus. */

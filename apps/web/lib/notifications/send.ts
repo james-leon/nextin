@@ -76,7 +76,20 @@ export type AppointmentNotice = {
   organization: string;
   /** Rendez-vous issu d'une demande en ligne : jeton de la page de la demande (lien des messages). */
   request_token?: string | null;
+  /** E-mails (LOT 6b) : adresse de l'agence et créneau demandé par le patient (absents avant la migration). */
+  address?: string | null;
+  requested_starts_at?: string | null;
 };
+
+/** Champs de la carte date et du créneau des e-mails (« Mer. », « 18 », « Nov. », « mer. 18 nov. · 15:30 »). */
+export function appointmentEmailParts(startsAt: string, timezone: string, locale: NotifLocale) {
+  const at = new Date(startsAt);
+  const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: timezone }).format(at);
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(at);
+  const short = `${part({ weekday: "short", day: "numeric", month: "short" })} · ${time}`;
+  const cap = (x: string) => x.charAt(0).toLocaleUpperCase(locale) + x.slice(1);
+  return { weekday: cap(part({ weekday: "short" })), day: part({ day: "numeric" }), month: cap(part({ month: "short" })), slot: short };
+}
 
 export type Outcome = { status: "sent" | "failed" | "skipped"; retryIn?: number | null; messageId?: string; error?: string; template?: string; text?: string };
 
@@ -115,6 +128,13 @@ export function notificationData(job: ClaimedJob): NotificationData {
         date: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: a.timezone }).format(at),
         time: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: a.timezone }).format(at),
         practitioner: a.practitioner,
+        ...appointmentEmailParts(a.starts_at, a.timezone, locale),
+        service: a.service,
+        organization: a.organization,
+        address: a.address ?? null,
+        requested:
+          a.requested_starts_at && a.requested_starts_at !== a.starts_at ? appointmentEmailParts(a.requested_starts_at, a.timezone, locale).slot : null,
+        page: Boolean(a.request_token),
       },
     };
   }

@@ -2067,6 +2067,12 @@ isOneToOne: false
 "admin_change_plan":
 { Args: { "p_plan": string,"p_reason": string,"p_subscription": string }; Returns: undefined
                            },
+"admin_console_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_console_subscriptions":
+{ Args: { "p_query"?: string,"p_status"?: string }; Returns: Json
+                           },
 "admin_create_organization":
 { Args: { "p_fields": Json }; Returns: Json
                            },
@@ -2100,6 +2106,9 @@ isOneToOne: false
 "admin_subscription_detail":
 { Args: { "p_subscription": string }; Returns: Json
                            },
+"admin_subscription_view":
+{ Args: { "p_subscription": string }; Returns: Json
+                           },
 "admin_subscriptions":
 { Args: { "p_query"?: string,"p_status"?: string }; Returns: Json
                            },
@@ -2114,6 +2123,9 @@ isOneToOne: false
                            },
 "admin_upsert_ad_sector":
 { Args: { "p_active": boolean,"p_code": string,"p_name": string,"p_name_en": string,"p_requires_visa": boolean }; Returns: undefined
+                           },
+"admin_void_invoice":
+{ Args: { "p_invoice": string,"p_reason": string }; Returns: Json
                            },
 "admit_ticket":
 { Args: { "p_client_op_id"?: string,"p_ticket": string }; Returns: Json

@@ -66,15 +66,22 @@ describe("invitationEmail", () => {
   const link = "https://nextin.example/invite/abc";
   it("FR : objet, lien et durée de validité ; une seule action", () => {
     const m = invitationEmail("fr", { organization: "Clinique A", role: "org_admin", link, validDays: 7, byWintek: true });
-    expect(m.subject).toBe("Invitation à rejoindre Clinique A sur NextIn");
+    expect(m.subject).toBe("Clinique A vous invite sur NextIn");
     expect(m.text).toContain(link);
     expect(m.text).toContain("valable 7 jours");
     expect(m.text).toContain("Wintek a créé l'espace NextIn");
     expect(m.html.match(/<a /g)?.length).toBe(1);
   });
+  it("FR : qui invite, rôle et agence", () => {
+    const m = invitationEmail("fr", { organization: "Douala Clinic", role: "agent", link, validDays: 7, inviter: "Dr Ngo Biyong", branch: "Makepe" });
+    expect(m.text).toContain("Dr Ngo Biyong vous invite à rejoindre l'équipe de Douala Clinic sur NextIn.");
+    expect(m.text).toContain("Rôle\u00a0: Agent / praticien");
+    expect(m.text).toContain("Agence\u00a0: Makepe");
+    expect(m.text).toContain("ne fonctionne qu'une fois");
+  });
   it("EN : rôle traduit, nom échappé dans le HTML", () => {
     const m = invitationEmail("en", { organization: "A & <B>", role: "receptionist", link, validDays: 7 });
-    expect(m.text).toContain("as receptionist");
+    expect(m.text).toContain("Role: Receptionist");
     expect(m.html).toContain("A &amp; &lt;B&gt;");
     expect(m.html).not.toContain("<B>");
   });

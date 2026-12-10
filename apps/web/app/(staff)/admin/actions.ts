@@ -19,6 +19,7 @@ import {
   adminCreateOrganizationSchema,
   manualPaymentCancelSchema,
   manualPaymentSchema,
+  adminVoidInvoiceSchema,
 } from "@nextin/shared/schemas";
 import { slugify, templateServices } from "@nextin/shared";
 import type { Json } from "@nextin/shared/database";
@@ -203,6 +204,11 @@ export async function updateSettings(_prev: ActionResult | null, data: FormData)
   if (error) return dbFailure(error, data);
   const alerts = await supabase.rpc("admin_set_security_alert_email", { p_email: v.securityAlertEmail ?? "" });
   if (alerts.error) return dbFailure(alerts.error, data);
+  // Enregistrement automatique (LOT 6b) : la page reste ouverte, « Enregistré automatiquement ».
+  if (data.get("autosave") === "1") {
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  }
   done("/admin/settings");
 }
 
@@ -336,6 +342,7 @@ export async function createOrganizationForClient(
     role: "org_admin",
     locale: v.locale,
     byWintek: true,
+    branch: v.branchName,
   });
   revalidatePath("/admin", "layout");
   return { ok: true, organizationId: result.organization_id, name: v.name, email: v.ownerEmail, mailSent, link: mailSent ? null : link };
@@ -373,4 +380,14 @@ export async function cancelManualPayment(manualPaymentId: string, reason: strin
   revalidatePath("/admin", "layout");
   revalidatePath(`/admin/invoices/${invoiceId}/payment`);
   return { ok: true };
+}
+
+/** « Annuler la facture » (LOT 6b) : facture ouverte seulement, motif journalisé ; refus de la base avec sa raison. */
+export async function voidInvoice(_prev: ActionResult | null, data: FormData): Promise<ActionResult> {
+  const supabase = await platform();
+  const parsed = adminVoidInvoiceSchema.safeParse(formObject(data));
+  if (!parsed.success) return { ok: false, error: "generic", fieldErrors: fieldErrorsFrom(parsed.error, KNOWN) };
+  const { error } = await supabase.rpc("admin_void_invoice", { p_invoice: parsed.data.invoiceId, p_reason: parsed.data.reason });
+  if (error) return dbFailure(error, data);
+  done(sub(parsed.data.subscriptionId));
 }

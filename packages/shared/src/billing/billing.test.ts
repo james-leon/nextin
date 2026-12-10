@@ -133,6 +133,32 @@ describe("messages du compte", () => {
     const mail = accountEmail("payment_confirmed", "fr", { invoice: "FAC-2026-000001", amount_xaf: 25000, organization: "X", period_end: "2026-12-01", link: "l" });
     expect(mail.subject).toContain("FAC-2026-000001");
     expect(mail.text).toContain("NextIn par Wintek");
+    expect(mail.html).toContain("Paiement reçu. Merci !");
+  });
+  it("e-mail paiement reçu (maquette 26) : formule, date et moyen, total TTC, facture, mentions légales", () => {
+    const mail = accountEmail("payment_confirmed", "fr", {
+      invoice: "FAC-2026-000142", amount_xaf: 59900, organization: "Douala Clinic", period_end: "2026-12-31", link: "l",
+      plan: "Business", paid_on: "2026-11-18", method: "MTN MoMo", legal: ["Winner Teknology", "RC/DLA/2021/A/1608"], invoice_link: "https://x.test/f.pdf",
+    });
+    expect(mail.text).toContain("L'abonnement de Douala Clinic est actif jusqu'au 31 décembre.");
+    expect(mail.text).toContain("Formule Business\u00a0: 59\u202f900 FCFA");
+    expect(mail.text).toContain("Payé le\u00a0: 18 nov. · MTN MoMo");
+    expect(mail.text).toContain("Télécharger la facture\u00a0: https://x.test/f.pdf");
+    expect(mail.text).toContain("Winner Teknology · RC/DLA/2021/A/1608");
+  });
+  it("e-mails d'échéance, d'impayé et de quota : action unique, date exacte, jauge", () => {
+    const due = accountEmail("billing_reminder", "fr", { reminder: "period_end", date: "2026-12-01", organization: "Douala Clinic", amount_xaf: 59900, link: "https://x.test/pay/t" });
+    expect(due.text).toContain("Réglez la facture avant le 1er décembre");
+    expect(due.text).toContain("Payer 59\u202f900 FCFA\u00a0: https://x.test/pay/t");
+    const grace = accountEmail("billing_reminder", "en", { reminder: "grace", date: "2026-11-15", until: "2026-11-22", amount_xaf: 29900, link: "p" });
+    expect(grace.text).toContain("keeps running until 22 November, then becomes read-only");
+    expect(grace.html).toContain("#FDF0E3");
+    const quota = accountEmail("quota_alert", "fr", { resource: "tickets", level: 80, used: 4800, quota: 6000, organization: "Douala Clinic", pack_quantity: 1000, link: "b" });
+    expect(quota.subject).toBe("Quota de tickets bientôt atteint");
+    expect(quota.text).toContain("80 % de vos tickets du mois utilisés");
+    expect(quota.text).toContain("Douala Clinic a émis 4\u202f800 tickets sur 6\u202f000 ce mois-ci.");
+    expect(quota.text).toContain("Ajouter 1\u202f000 tickets");
+    expect(quota.html).toContain('width="80%"');
   });
 });
 

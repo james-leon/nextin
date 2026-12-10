@@ -40,7 +40,9 @@ export default async function TicketPage({ params }: Params) {
   if (view) {
     const whatsappNumber = runtimeEnv("NEXT_PUBLIC_WHATSAPP_NUMBER")?.replace(/\D/g, "") || null;
     const vapidKey = runtimeEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY") || null;
-    const { games } = await getMessages();
+    const { games, pushFailure } = await getMessages();
+    // Clé VAPID absente côté serveur : la raison est donnée par la page (sans charger le module des notifications).
+    const pushUnavailable = vapidKey ? null : pushFailure.vapid_missing;
     // Textes des cartes « Jouer en attendant » et « Sponsorisé » ; ceux des jeux arrivent avec la feuille.
     const cards = { cardTitle: games.cardTitle, cardBody: games.cardBody, open: games.open, sponsored: games.sponsored };
     return (
@@ -63,7 +65,7 @@ export default async function TicketPage({ params }: Params) {
           "errors.invalid_state",
         ]}
       >
-        <TicketLive token={token} initial={view} whatsappNumber={whatsappNumber} vapidKey={vapidKey} couponBaseUrl={absoluteUrl("/coupon/")} gameCards={cards} />
+        <TicketLive token={token} initial={view} whatsappNumber={whatsappNumber} vapidKey={vapidKey} pushUnavailable={pushUnavailable} couponBaseUrl={absoluteUrl("/coupon/")} gameCards={cards} />
       </LiteMessages>
     );
   }

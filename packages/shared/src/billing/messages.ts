@@ -30,6 +30,18 @@ export type AccountMessageData = {
   level?: number;
   /** `absoluteUrl('/pay/<jeton>')` ou la page Abonnement. */
   link?: string;
+  /**
+   * E-mail (maquette v2 26), complété par l'expéditeur : formule, date et moyen du paiement, mentions légales du
+   * vendeur (instantané de la facture), liens de la facture, des formules et de l'extension de quota.
+   */
+  plan?: string | null;
+  paid_on?: string | null;
+  method?: string | null;
+  legal?: string[] | null;
+  invoice_link?: string | null;
+  plans_link?: string | null;
+  extension_link?: string | null;
+  pack_quantity?: number | null;
 };
 
 type AccountTemplate = {
@@ -202,9 +214,9 @@ export function accountSmsText(kind: AccountMessageKind, locale: NotifLocale, da
   return toGsm(SMS[locale][accountTemplateKey(kind, data)](data));
 }
 
-const SUBJECTS: Record<NotifLocale, Record<keyof typeof ACCOUNT_TEMPLATES, (d: AccountMessageData) => string>> = {
+export const ACCOUNT_SUBJECTS: Record<NotifLocale, Record<keyof typeof ACCOUNT_TEMPLATES, (d: AccountMessageData) => string>> = {
   fr: {
-    phone_code: () => "Votre code de vérification NextIn",
+    phone_code: () => "Votre code d'inscription NextIn",
     trial_end: (d) => `Votre essai NextIn se termine le ${formatBillingDate(d.date, "fr")}`,
     period_end: (d) => `Échéance de votre abonnement NextIn le ${formatBillingDate(d.date, "fr")}`,
     grace: () => "Abonnement NextIn impayé : réglez-le pour éviter la lecture seule",
@@ -216,7 +228,7 @@ const SUBJECTS: Record<NotifLocale, Record<keyof typeof ACCOUNT_TEMPLATES, (d: A
     quota_whatsapp_reached: () => "Quota de messages WhatsApp atteint",
   },
   en: {
-    phone_code: () => "Your NextIn verification code",
+    phone_code: () => "Your NextIn sign-up code",
     trial_end: (d) => `Your NextIn trial ends on ${formatBillingDate(d.date, "en")}`,
     period_end: (d) => `Your NextIn subscription is due on ${formatBillingDate(d.date, "en")}`,
     grace: () => "NextIn subscription unpaid: pay now to avoid read-only mode",
@@ -228,10 +240,3 @@ const SUBJECTS: Record<NotifLocale, Record<keyof typeof ACCOUNT_TEMPLATES, (d: A
     quota_whatsapp_reached: () => "WhatsApp message quota reached",
   },
 };
-
-/** E-mail : objet et texte brut (même contenu que WhatsApp), signé NextIn by Wintek. */
-export function accountEmail(kind: AccountMessageKind, locale: NotifLocale, data: AccountMessageData): { subject: string; text: string } {
-  const key = accountTemplateKey(kind, data);
-  const signature = locale === "fr" ? "— NextIn par Wintek" : "— NextIn by Wintek";
-  return { subject: SUBJECTS[locale][key](data), text: `${accountWhatsappText(kind, locale, data)}\n\n${signature}` };
-}
