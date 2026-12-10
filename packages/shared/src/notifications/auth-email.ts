@@ -179,6 +179,21 @@ export function authEmailSubject(kind: AuthEmailKind): string {
   return `{{ if eq (printf "%v" .Data.locale) "en" }}${AUTH_EMAILS[kind].en.subject}{{ else }}${AUTH_EMAILS[kind].fr.subject}{{ end }}`;
 }
 
+/**
+ * Chaîne TOML de base (config.toml) : antislashs d'abord, puis guillemets
+ * et caractères de contrôle, pour qu'aucune séquence ne soit réinterprétée.
+ */
+export function tomlString(value: string): string {
+  const escaped = value
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r")
+    .replace(/\t/g, "\\t")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return `"${escaped}"`;
+}
+
 /** Fichier du modèle : anglais si le compte l'a choisi à l'inscription, français sinon. */
 export function authEmailTemplate(kind: AuthEmailKind): string {
   return `{{ if eq (printf "%v" .Data.locale) "en" }}${authEmailHtml(kind, "en")}{{ else }}${authEmailHtml(kind, "fr")}{{ end }}\n`;
