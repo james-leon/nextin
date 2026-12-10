@@ -75,6 +75,8 @@ export function SkyCatch({
   const areaRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const game = useRef<GameState>(createGame());
+  // Tests automatisés seulement (`calm` du crochet `__skyCatch`) : plus aucun objet n'apparaît au hasard.
+  const noSpawn = useRef(false);
   const input = useRef<GameInput>({ target: null, dx: 0, dy: 0 });
   const keys = useRef({ left: false, right: false, up: false, down: false });
   const playId = useRef<string | null>(null);
@@ -208,6 +210,7 @@ export function SkyCatch({
         const k = keys.current;
         input.current.dx = k.left === k.right ? 0 : k.left ? -1 : 1;
         input.current.dy = k.up === k.down ? 0 : k.up ? -1 : 1;
+        if (noSpawn.current) s.spawnTimer = Number.POSITIVE_INFINITY;
         advance(s, input.current, dt, acc, Math.random);
         // Un événement (pièce, choc, niveau) met le tableau de bord à jour tout de suite.
         if (s.events.length) lastHud = 0;
@@ -265,19 +268,26 @@ export function SkyCatch({
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Tests automatisés seulement (drapeau posé par Playwright) : placer un objet devant l'avion.
+    // Tests automatisés seulement (drapeau posé par Playwright) : placer un objet devant l'avion, fixer le score,
+    // couper l'apparition aléatoire des objets (`calm` : partie déterministe, aucune pièce attrapée par hasard).
     let testHook = false;
     try {
       testHook = localStorage.getItem("nextin.e2e") === "1";
     } catch {
       testHook = false;
     }
-    const w = window as Window & { __skyCatch?: { state: () => GameState; place: (type: ObjectType) => void; score: (n: number) => void } };
+    const w = window as Window & {
+      __skyCatch?: { state: () => GameState; place: (type: ObjectType) => void; score: (n: number) => void; calm: () => void };
+    };
     if (testHook) {
       w.__skyCatch = {
         state: () => game.current,
         place: (type) => placeOnPlane(game.current, type),
         score: (n) => void (game.current.score = n),
+        calm: () => {
+          noSpawn.current = true;
+          for (const o of game.current.objects) o.active = false;
+        },
       };
     }
     return () => {
