@@ -2410,6 +2410,8 @@ export const en: Messages = {
     buyExtension: "Buy an extension",
   },
   platform: {
+    correctAnswer: "Correct answer: {answer}",
+    packageDuration: "{package} · {count} days",
     superAdmin: "Super admin",
     pendingAds: "{count, plural, one {# campaign to review} other {# campaigns to review}}",
     pendingAdsShort: "{count} to review",

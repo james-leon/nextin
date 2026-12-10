@@ -204,6 +204,11 @@ export async function updateSettings(_prev: ActionResult | null, data: FormData)
   if (error) return dbFailure(error, data);
   const alerts = await supabase.rpc("admin_set_security_alert_email", { p_email: v.securityAlertEmail ?? "" });
   if (alerts.error) return dbFailure(alerts.error, data);
+  // Enregistrement automatique (LOT 6b) : la page reste ouverte, « Enregistré automatiquement ».
+  if (data.get("autosave") === "1") {
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  }
   done("/admin/settings");
 }
 

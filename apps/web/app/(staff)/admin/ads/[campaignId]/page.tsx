@@ -8,7 +8,6 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { CAMPAIGN_TONE } from "@/components/ads/campaign-page";
 import { CampaignStatsView } from "@/components/ads/campaign-stats";
 import { CreativesSection } from "@/components/ads/creatives-section";
-import { QuizEditor } from "@/components/ads/quiz-editor";
 import { SkinEditor } from "@/components/ads/skin-editor";
 import { CampaignReview } from "@/components/platform/campaign-review";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +36,7 @@ export default async function PlatformCampaignPage({
   const { saved } = await searchParams;
   if (!UUID.test(campaignId)) notFound();
   const t = await getTranslations("adsAdmin");
+  const tp = await getTranslations("platform");
   const ta = await getTranslations("ads");
   const tt = await getTranslations("orgTypes");
   const tw = await getTranslations("weekdays");
@@ -82,16 +82,56 @@ export default async function PlatformCampaignPage({
       }
     : null;
 
+  const questions = quizData?.questions ?? [];
+  const pkgName = locale === "en" ? pkg.name_en : pkg.name;
+
   return (
-    <AdminPage title={c.name} eyebrow={owner} back={{ href: "/admin/ads", label: t("title") }}>
+    <AdminPage inSplit title={c.name} eyebrow={owner} back={{ href: "/admin/ads", label: t("title") }}>
       {saved ? (
         <CalloutCard tone="green" role="status" icon={<CheckCircle2 />}>
           {t("saved")}
         </CalloutCard>
       ) : null}
       {c.moderation_note && c.status !== "pending_review" ? <CalloutCard icon={<Info />}>{c.moderation_note}</CalloutCard> : null}
-      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[var(--lg-cols)] lg:items-start" style={{ "--lg-cols": "minmax(0,1fr) 22rem" } as React.CSSProperties}>
+      {!visaOk ? (
+        <CalloutCard tone="red" role="alert" icon={<AlertTriangle />}>
+          {t("visaMissing")}
+        </CalloutCard>
+      ) : null}
+      {/* Validation côte à côte (maquette v2 25) : visuel tel qu'il sera diffusé, puis ce qu'il faut vérifier. */}
+      <div className="grid grid-cols-1 gap-7 @2xl:grid-cols-2 @2xl:items-start">
         <div className="flex min-w-0 flex-col gap-7">
+          <CreativesSection campaignId={c.id} owner={ownerFolder} creatives={creatives ?? []} editable={false} videoAllowed={false} supabaseUrl={supabaseUrl} />
+          {skin ? <SkinEditor campaignId={c.id} owner={ownerFolder} skin={skin} editable={false} supabaseUrl={supabaseUrl} /> : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-7">
+          <ListSection>
+            <ListRow title={ta("statusLabel")} detail={<Badge tone={CAMPAIGN_TONE[c.status]} shape="pill">{ta(`status.${c.status}`)}</Badge>} />
+            <ListRow title={t("sector")} detail={locale === "en" ? sector.name_en : sector.name} />
+            <ListRow
+              title={t("targeting")}
+              subtitle={[
+                c.target_cities.length ? c.target_cities.join(", ") : t("allCities"),
+                c.target_org_types.length ? c.target_org_types.map((o) => tt(o)).join(", ") : t("allTypes"),
+              ].join(" · ")}
+            />
+            <ListRow
+              title={ta("package")}
+              subtitle={[
+                tp("packageDuration", { package: pkgName, count: pkg.duration_days }),
+                ta("period", { from: formatShortDay(`${c.starts_on}T12:00:00Z`, locale), to: formatShortDay(`${c.ends_on}T12:00:00Z`, locale) }),
+              ].join(" · ")}
+            />
+            <ListRow title={ta("surfacesTitle")} subtitle={c.surfaces.map((s) => ta(`surfaces.${s}`)).join(" · ")} />
+            {(schedules ?? []).length ? (
+              <ListRow
+                title={ta("schedules")}
+                subtitle={(schedules ?? []).map((s) => `${tw(String(s.weekday) as "1")} ${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}`).join(" · ")}
+              />
+            ) : null}
+            <ListRow title={t("advertiser")} subtitle={house ? `${owner} · ${ta("house")}` : [owner, c.advertiser?.city, c.advertiser?.phone_e164].filter(Boolean).join(" · ")} />
+            <ListRow title={ta("price")} detail={<span className="tabular">{c.price_xaf ? formatXaf(c.price_xaf, locale) : ta("free")}</span>} />
+          </ListSection>
           {needsVisa ? (
             <ListSection header={t("visa")}>
               <ListRow title={ta("visaNumber")} detail={c.health_visa_number ?? "—"} />
@@ -100,45 +140,24 @@ export default async function PlatformCampaignPage({
               ) : null}
             </ListSection>
           ) : null}
-          {!visaOk ? (
-            <CalloutCard tone="red" role="alert" icon={<AlertTriangle />}>
-              {t("visaMissing")}
-            </CalloutCard>
+          {questions.length ? (
+            <ListSection header={t("quizAnswers")}>
+              {questions.map((q, i) => {
+                const right = q.answers.find((a) => a.correct);
+                return (
+                  <ListRow
+                    key={i}
+                    title={<span className="whitespace-normal">{q.question}</span>}
+                    subtitle={right ? tp("correctAnswer", { answer: right.text }) : undefined}
+                  />
+                );
+              })}
+            </ListSection>
           ) : null}
-          <CreativesSection campaignId={c.id} owner={ownerFolder} creatives={creatives ?? []} editable={false} videoAllowed={false} supabaseUrl={supabaseUrl} />
-          {quizData ? <QuizEditor campaignId={c.id} quiz={quizData} editable={false} /> : null}
-          {skin ? <SkinEditor campaignId={c.id} owner={ownerFolder} skin={skin} editable={false} supabaseUrl={supabaseUrl} /> : null}
-          {stats && ["active", "paused", "ended"].includes(c.status) ? <CampaignStatsView stats={stats} /> : null}
-        </div>
-        <div className="flex min-w-0 flex-col gap-7">
-          <ListSection>
-            <ListRow title={ta("statusLabel")} detail={<Badge tone={CAMPAIGN_TONE[c.status]}>{ta(`status.${c.status}`)}</Badge>} />
-            <ListRow title={t("advertiser")} subtitle={house ? `${owner} · ${ta("house")}` : [owner, c.advertiser?.city, c.advertiser?.phone_e164].filter(Boolean).join(" · ")} />
-            <ListRow title={t("sector")} detail={locale === "en" ? sector.name_en : sector.name} />
-            <ListRow title={ta("package")} detail={locale === "en" ? pkg.name_en : pkg.name} />
-            <ListRow
-              title={ta("startsOn")}
-              subtitle={ta("period", { from: formatShortDay(`${c.starts_on}T12:00:00Z`, locale), to: formatShortDay(`${c.ends_on}T12:00:00Z`, locale) })}
-            />
-            <ListRow title={ta("surfacesTitle")} subtitle={c.surfaces.map((s) => ta(`surfaces.${s}`)).join(" · ")} />
-            <ListRow
-              title={t("targeting")}
-              subtitle={[
-                c.target_cities.length ? c.target_cities.join(", ") : t("allCities"),
-                c.target_org_types.length ? c.target_org_types.map((o) => tt(o)).join(", ") : t("allTypes"),
-              ].join(" · ")}
-            />
-            {(schedules ?? []).length ? (
-              <ListRow
-                title={ta("schedules")}
-                subtitle={(schedules ?? []).map((s) => `${tw(String(s.weekday) as "1")} ${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}`).join(" · ")}
-              />
-            ) : null}
-            <ListRow title={ta("price")} detail={<span className="tabular">{c.price_xaf ? formatXaf(c.price_xaf, locale) : ta("free")}</span>} />
-          </ListSection>
           {!house ? <CampaignReview campaignId={c.id} status={c.status} canApprove={visaOk && (creatives ?? []).length > 0} /> : null}
         </div>
       </div>
+      {stats && ["active", "paused", "ended"].includes(c.status) ? <CampaignStatsView stats={stats} /> : null}
     </AdminPage>
   );
 }

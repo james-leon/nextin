@@ -2411,6 +2411,8 @@ export const fr = {
     buyExtension: "Acheter une extension",
   },
   platform: {
+    correctAnswer: "Bonne réponse : {answer}",
+    packageDuration: "{package} · {count} jours",
     superAdmin: "Super admin",
     pendingAds: "{count, plural, one {# campagne à valider} other {# campagnes à valider}}",
     pendingAdsShort: "{count} à valider",

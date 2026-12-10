@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { ListRow, ListSection } from "@/components/ui/list";
 import { SelectField } from "@/components/ui/select-field";
 import { ServiceTile } from "@/components/ui/service-tile";
-import { TextField } from "@/components/ui/text-field";
+import { FormGroup, FormSection, TextField } from "@/components/ui/text-field";
 
 export type PlanOption = { id: string; name: string };
 
@@ -96,81 +96,55 @@ export function NewOrganizationForm({ plans, defaultPlanId, defaultTrialDays }: 
   return (
     <form action={action} onSubmit={validate} noValidate className="flex flex-col gap-6">
       <FormError message={top} />
-      <section aria-labelledby="new-org-identity" className="flex flex-col gap-4">
-        <h2 id="new-org-identity" className="px-4 text-title3 font-bold">
-          {t("organization")}
-        </h2>
-        <TextField name="name" label={t("name")} autoComplete="organization" maxLength={120} required error={field("name")} />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SelectField
-            name="type"
-            label={t("type")}
-            value={type}
-            onChange={(e) => setType(e.target.value as ServiceTemplateOrgType)}
-            options={ORG_TYPES.map((o) => ({ value: o, label: to(o) }))}
-            error={field("type")}
-          />
-          <SelectField
-            name="locale"
-            label={t("locale")}
-            defaultValue="fr"
-            options={[
-              { value: "fr", label: t("localeFr") },
-              { value: "en", label: t("localeEn") },
-            ]}
-          />
-        </div>
-      </section>
+      {/* Groupes iPhone (maquette v2 25) : en-tête discret, champs dans une même cellule séparés par un filet. */}
+      <FormSection id="new-org-identity" title={t("organization")}>
+        <TextField grouped name="name" label={t("name")} autoComplete="organization" maxLength={120} required error={field("name")} />
+        <SelectField
+          grouped
+          name="type"
+          label={t("type")}
+          value={type}
+          onChange={(e) => setType(e.target.value as ServiceTemplateOrgType)}
+          options={ORG_TYPES.map((o) => ({ value: o, label: to(o) }))}
+          error={field("type")}
+        />
+        <SelectField
+          grouped
+          name="locale"
+          label={t("locale")}
+          defaultValue="fr"
+          options={[
+            { value: "fr", label: t("localeFr") },
+            { value: "en", label: t("localeEn") },
+          ]}
+        />
+      </FormSection>
 
-      <section aria-labelledby="new-org-subscription" className="flex flex-col gap-4">
-        <h2 id="new-org-subscription" className="px-4 text-title3 font-bold">
-          {t("subscription")}
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SelectField name="planId" label={t("plan")} defaultValue={defaultPlanId} options={plans.map((p) => ({ value: p.id, label: p.name }))} error={field("planId")} />
-          <TextField
-            name="trialDays"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={365}
-            label={t("trialDays")}
-            defaultValue={defaultTrialDays}
-            hint={t("trialHint")}
-            required
-            error={field("trialDays")}
-          />
-        </div>
-      </section>
+      <FormSection id="new-org-subscription" title={t("subscription")} footer={t("trialHint")}>
+        <SelectField grouped name="planId" label={t("plan")} defaultValue={defaultPlanId} options={plans.map((p) => ({ value: p.id, label: p.name }))} error={field("planId")} />
+        <TextField
+          grouped
+          name="trialDays"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={365}
+          label={t("trialDays")}
+          defaultValue={defaultTrialDays}
+          required
+          error={field("trialDays")}
+        />
+      </FormSection>
 
-      <section aria-labelledby="new-org-owner" className="flex flex-col gap-4">
-        <h2 id="new-org-owner" className="px-4 text-title3 font-bold">
-          {t("owner")}
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <TextField
-            name="ownerEmail"
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            label={t("ownerEmail")}
-            hint={t("ownerHint")}
-            required
-            error={field("ownerEmail")}
-          />
-          <TextField name="ownerPhone" type="tel" inputMode="tel" autoComplete="off" label={t("ownerPhone")} placeholder="6XX XX XX XX" error={field("ownerPhone")} />
-        </div>
-      </section>
+      <FormSection id="new-org-owner" title={t("owner")} footer={t("ownerHint")}>
+        <TextField grouped name="ownerEmail" type="email" inputMode="email" autoComplete="off" label={t("ownerEmail")} required error={field("ownerEmail")} />
+        <TextField grouped name="ownerPhone" type="tel" inputMode="tel" autoComplete="off" label={t("ownerPhone")} placeholder="6XX XX XX XX" error={field("ownerPhone")} />
+      </FormSection>
 
-      <section aria-labelledby="new-org-branch" className="flex flex-col gap-4">
-        <h2 id="new-org-branch" className="px-4 text-title3 font-bold">
-          {t("branch")}
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <TextField name="branchName" label={t("branchName")} maxLength={80} required error={field("branchName")} />
-          <TextField name="branchCity" label={t("branchCity")} maxLength={80} autoComplete="address-level2" error={field("branchCity")} />
-        </div>
-      </section>
+      <FormSection id="new-org-branch" title={t("branch")}>
+        <TextField grouped name="branchName" label={t("branchName")} maxLength={80} required error={field("branchName")} />
+        <TextField grouped name="branchCity" label={t("branchCity")} maxLength={80} autoComplete="address-level2" error={field("branchCity")} />
+      </FormSection>
 
       <ListSection header={t("services")} footer={t("servicesFooter")} checkboxGroupLabel={t("services")}>
         {templates.map((s) => (
@@ -190,7 +164,9 @@ export function NewOrganizationForm({ plans, defaultPlanId, defaultTrialDays }: 
         <input key={key} type="hidden" name="services" value={key} />
       ))}
 
-      <TextField name="reason" label={t("reason")} placeholder={t("reasonPlaceholder")} maxLength={300} required error={field("reason")} />
+      <FormGroup>
+        <TextField grouped name="reason" label={t("reason")} placeholder={t("reasonPlaceholder")} maxLength={300} required error={field("reason")} />
+      </FormGroup>
 
       <BottomBar>
         <Button type="submit" block loading={pending} loadingLabel={t("submitting")} leadingIcon={<Plus aria-hidden className="size-5" />}>
@@ -200,3 +176,4 @@ export function NewOrganizationForm({ plans, defaultPlanId, defaultTrialDays }: 
     </form>
   );
 }
+

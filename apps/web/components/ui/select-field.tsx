@@ -11,9 +11,12 @@ export function SelectField({
   error,
   options,
   className,
+  grouped,
   id: idProp,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & {
+  /** Cellule d'un `FormGroup` (libellé et liste dans la même cellule, comme `TextField grouped`). */
+  grouped?: boolean;
   label: string;
   hint?: string;
   error?: string;
@@ -22,6 +25,40 @@ export function SelectField({
   const autoId = useId();
   const id = idProp ?? autoId;
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  if (grouped) {
+    return (
+      <div className={cn("relative flex flex-col gap-0.5 px-3.5 py-2.5 focus-within:shadow-[inset_0_0_0_2px_var(--accent-text)]", className)}>
+        <label htmlFor={id} className="relative z-[1] text-caption text-label-secondary">
+          {label}
+        </label>
+        <div className="relative">
+          <select
+            id={id}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className="-my-2 h-11 w-full appearance-none bg-transparent pr-8 text-body text-label outline-none disabled:opacity-60"
+            {...props}
+          >
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <ChevronsUpDown aria-hidden className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 stroke-2 text-label-secondary" />
+        </div>
+        {error ? (
+          <p id={`${id}-error`} className="text-footnote text-red-text">
+            {error}
+          </p>
+        ) : hint ? (
+          <p id={`${id}-hint`} className="text-footnote text-label-secondary">
+            {hint}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
       <label htmlFor={id} className="px-4 text-footnote uppercase text-label-secondary">
