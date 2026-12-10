@@ -230,6 +230,7 @@ export const en: Messages = {
     amount_mismatch: "The amount must equal the invoice total.",
     reference_required: "Enter the reference (transfer, cheque or transaction number).",
     invalid_date: "Invalid date received: today or within the last 12 months.",
+    payment_in_progress: "A Mobile Money payment is in progress on this invoice: try again in 30 minutes.",
     invoice_not_open: "This invoice is no longer due.",
     cancel_not_latest: "Another invoice has been paid since: cancel the most recent payment first.",
     reason_required: "Please give a reason (at least 3 characters).",

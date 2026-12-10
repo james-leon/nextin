@@ -231,6 +231,7 @@ export const fr = {
     amount_mismatch: "Le montant doit être égal au total de la facture.",
     reference_required: "Indiquez la référence (numéro de virement, de chèque ou de transaction).",
     invalid_date: "Date de réception invalide : aujourd'hui ou dans les 12 derniers mois.",
+    payment_in_progress: "Un paiement Mobile Money est en cours sur cette facture : réessayez dans 30 minutes.",
     invoice_not_open: "Cette facture n'est plus à payer.",
     cancel_not_latest: "Une autre facture a été payée depuis : annulez d'abord le paiement le plus récent.",
     reason_required: "Indiquez un motif (3 caractères au moins).",
