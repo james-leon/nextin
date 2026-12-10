@@ -73,7 +73,9 @@ test.describe("M4 — parcours client", () => {
     await expect(hero).toContainText("C-001");
     // Premier de la file : « Vous êtes le prochain » à la place de « Devant vous : 0 ».
     await expect(hero).toContainText("Vous êtes le prochain");
-    await expect(page.getByText("Gardez cette page ouverte")).toBeVisible();
+    // Texte entier : sans clé VAPID (CI), la raison « Les notifications ne sont pas encore disponibles… gardez cette
+    // page ouverte » s'affiche aussi sous « Notifications ».
+    await expect(page.getByText("Gardez cette page ouverte : elle se met à jour toute seule et vibre quand c'est votre tour.", { exact: true })).toBeVisible();
     await expectAccessible(page);
     await expectTouchTargets(page);
 
