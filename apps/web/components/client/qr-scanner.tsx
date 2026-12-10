@@ -56,7 +56,10 @@ export function QrScanner() {
           type="button"
           onClick={scanning ? stop : start}
           aria-label={scanning ? t("stop") : t("start")}
-          className="relative aspect-square w-[min(62vw,18rem)]"
+          className="relative aspect-square"
+          // 62 % de la largeur sur téléphone ; sur grand écran, suit la hauteur (40 %) plutôt que de rester à 18rem
+          // au milieu d'un écran vide. Style en ligne : rien d'ajouté à la feuille commune des pages client.
+          style={{ width: "min(62vw, max(18rem, 40vh))" }}
         >
           {(["top-0 left-0 border-r-0 border-b-0 rounded-tl-[18px]", "top-0 right-0 border-b-0 border-l-0 rounded-tr-[18px]", "bottom-0 left-0 border-t-0 border-r-0 rounded-bl-[18px]", "right-0 bottom-0 border-t-0 border-l-0 rounded-br-[18px]"] as const).map((c) => (
             <span key={c} aria-hidden className={`absolute size-[26%] border-4 border-white ${c}`} />
