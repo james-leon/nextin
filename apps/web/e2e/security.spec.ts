@@ -45,5 +45,12 @@ test.describe("Sécurité — en-têtes et CSP", () => {
     const api = await request.get("/api/i18n/games?locale=fr");
     expect(api.headers()["content-security-policy"]).toBeUndefined();
     expect(api.headers()["x-content-type-options"]).toBe("nosniff");
+    // Logos des opérateurs de /pay : image seule, sans en-têtes de document ; un SVG de /brand les garde.
+    const png = await request.get("/brand/mtn-momo.png");
+    expect(png.ok()).toBe(true);
+    expect(png.headers()["content-security-policy"]).toBeUndefined();
+    expect(png.headers()["x-content-type-options"]).toBe("nosniff");
+    const svg = await request.get("/brand/nextin-logo-light.svg");
+    expect(svg.headers()["content-security-policy"]).toContain("object-src 'none'");
   });
 });

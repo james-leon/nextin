@@ -2382,6 +2382,8 @@ export const fr = {
     paidBody: "Cette facture a été réglée le {date}. Rien d'autre à faire.",
     expiredTitle: "Lien expiré",
     expiredBody: "Ce lien de paiement n'est plus valable. Ouvrez la page Abonnement de votre espace NextIn pour en obtenir un nouveau.",
+    voidTitle: "Facture annulée",
+    voidBody: "Cette facture a été annulée et ne peut plus être payée. Ouvrez votre espace NextIn pour payer la facture à jour.",
     notFoundTitle: "Lien introuvable",
     notFoundBody: "Vérifiez le lien reçu par WhatsApp ou par e-mail.",
     secure: "Paiement traité par un agrégateur agréé. NextIn ne conserve jamais votre numéro en clair.",

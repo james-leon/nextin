@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import type { PlanOffer } from "@/lib/billing/types";
+import { payAmount } from "@/lib/billing/pay-amount";
+import type { OpenInvoice, PlanOffer } from "@/lib/billing/types";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -28,10 +29,12 @@ type Props = {
   organizationName: string;
   /** Contact Wintek pour les formules sur devis (réglages de la plateforme). */
   contact: { email: string | null; phone: string | null };
+  /** Facture ouverte : son total s'affiche sur « Payer » si elle sera réutilisée (`payAmount`). */
+  openInvoice?: OpenInvoice | null;
 };
 
 /** Choix de la formule et de la période ; une seule action principale (payer, monter ou programmer). */
-export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunning, initialPeriod, branches, preferredCode, organizationName, contact }: Props) {
+export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunning, initialPeriod, branches, preferredCode, organizationName, contact, openInvoice }: Props) {
   const t = useTranslations("billing");
   const te = useTranslations("errors");
   const locale = useLocale() as "fr" | "en";
@@ -69,7 +72,7 @@ export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunn
 
   let label = t("choose");
   if (selected && quote) {
-    const amount = xaf(quote.total);
+    const amount = xaf(payAmount(quote.total, openInvoice, selected.id, period));
     const isDowngrade = !!current && status === "active" && paidPeriodRunning && selected.base_price_xaf < current.base_price_xaf;
     const isUpgrade = !!current && status === "active" && paidPeriodRunning && selected.base_price_xaf > current.base_price_xaf;
     label = isDowngrade ? t("schedule", { plan: name(selected) }) : isUpgrade ? t("upgrade", { plan: name(selected), amount }) : t("pay", { amount });

@@ -19,6 +19,8 @@ import type { PayInvoiceView } from "@/lib/payments/types";
 
 const POLL_MS = 3000;
 const CHANNELS: PaymentChannel[] = ["mtn_momo", "orange_money"];
+/** Logos officiels des opérateurs (`public/brand/`). */
+const CHANNEL_LOGOS: Record<PaymentChannel, string> = { mtn_momo: "/brand/mtn-momo.png", orange_money: "/brand/orange-money.png" };
 
 function day(iso: string, locale: string) {
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Douala" }).format(
@@ -82,7 +84,9 @@ export function PayView({ token, initial, captchaSiteKey, demo }: { token: strin
       <Message icon={<Check />} title={t("paidTitle")} body={t("paidBody", { date: day(view.paid_at ?? view.period_start, locale) })} tone="green" />
     );
   }
-  if (view.status === "void" || view.expired) return <Message icon={<Link2Off />} title={t("expiredTitle")} body={t("expiredBody")} tone="gray" />;
+  // Facture annulée (prix modifié, remplacée) : aucun paiement possible, `start_payment` refuse aussi.
+  if (view.status === "void") return <Message icon={<Link2Off />} title={t("voidTitle")} body={t("voidBody")} tone="gray" />;
+  if (view.expired) return <Message icon={<Link2Off />} title={t("expiredTitle")} body={t("expiredBody")} tone="gray" />;
   const failedNow = !waiting && !retrying && (view.payment?.status === "failed" || view.payment?.status === "expired");
   if (failedNow) {
     return <Message icon={<X />} title={t("failedTitle")} body={t("failedBody")} tone="red" action={{ label: t("retry"), onClick: () => setRetrying(true) }} />;
@@ -195,13 +199,18 @@ export function PayView({ token, initial, captchaSiteKey, demo }: { token: strin
                       channel === c ? "ring-2 ring-accent" : "ring-1 ring-separator",
                     )}
                   >
-                    <span
+                    {/* Logo officiel de l'opérateur (décoratif : le libellé suit). Simple <img>, plus léger que next/image. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={CHANNEL_LOGOS[c]}
+                      alt=""
                       aria-hidden
-                      className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-caption font-bold text-black"
-                      style={{ background: c === "mtn_momo" ? "var(--brand-mtn)" : "var(--brand-orange-money)" }}
-                    >
-                      {c === "mtn_momo" ? "MoMo" : "OM"}
-                    </span>
+                      width={32}
+                      height={32}
+                      decoding="async"
+                      className="size-8 shrink-0 object-cover"
+                      style={{ borderRadius: 8 }}
+                    />
                     <span className="min-w-0 text-subheadline font-semibold [text-wrap:balance]">{tc(c)}</span>
                   </button>
                 ))}

@@ -2381,6 +2381,8 @@ export const en: Messages = {
     paidBody: "This invoice was paid on {date}. Nothing else to do.",
     expiredTitle: "Link expired",
     expiredBody: "This payment link is no longer valid. Open the Subscription page in your NextIn account to get a new one.",
+    voidTitle: "Invoice cancelled",
+    voidBody: "This invoice has been cancelled and can no longer be paid. Open your NextIn account to pay the up-to-date invoice.",
     notFoundTitle: "Link not found",
     notFoundBody: "Check the link you received by WhatsApp or email.",
     secure: "Payment processed by a licensed aggregator. NextIn never stores your number in clear text.",
