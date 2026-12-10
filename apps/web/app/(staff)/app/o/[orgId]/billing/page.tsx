@@ -153,6 +153,7 @@ export default async function BillingPage({
               preferredCode={e.plan_code}
               organizationName={ctx.org.name}
               contact={{ email: o.settings.contact_email, phone: o.settings.contact_phone }}
+              openInvoice={o.open_invoice}
             />
           ) : null}
 

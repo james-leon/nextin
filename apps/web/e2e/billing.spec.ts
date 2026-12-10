@@ -102,6 +102,66 @@ test.describe("M10a — abonnements et paiements", () => {
     }
   });
 
+  test("logos des opérateurs et facture annulée : ancien lien sans paiement possible", async ({ page }, info) => {
+    const root = await trialOrg(page, "Clinique Annulée");
+    const orgId = root.split("/").pop()!;
+    await page.getByRole("radio", { name: /Starter/ }).first().click();
+    await page.getByRole("button", { name: /^Payer 29\s900\sFCFA$/ }).click();
+    await page.waitForURL(/\/pay\/[A-Za-z0-9]{32}$/);
+    const oldUrl = page.url();
+
+    // Logos officiels (images décoratives : le libellé de l'opérateur suit), chargés, en clair et en sombre.
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const [name, src] of [
+        ["MTN Mobile Money", "/brand/mtn-momo.png"],
+        ["Orange Money", "/brand/orange-money.png"],
+      ] as const) {
+        const logo = page.getByRole("radio", { name }).locator("img");
+        await expect(logo).toHaveAttribute("src", src);
+        await expect(logo).toHaveAttribute("alt", "");
+        await expect(logo).toHaveAttribute("aria-hidden", "true");
+        await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+        const box = (await logo.boundingBox())!;
+        expect(Math.round(box.width)).toBe(32);
+      }
+      await expectAccessible(page);
+      if (info.project.name === "mobile") {
+        await page.screenshot({ path: `../../docs/captures/pay-logos/pay-${scheme}.png` });
+      }
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+    // Aucune pastille texte restante.
+    await expect(page.getByText(/^(MoMo|OM)$/)).toHaveCount(0);
+
+    // Facture annulée (prix modifié, par exemple) : l'ancien lien n'offre plus de paiement.
+    const { data: voided } = await admin
+      .from("invoices")
+      .update({ status: "void", void_reason: "price_changed" })
+      .eq("organization_id", orgId)
+      .eq("status", "open")
+      .select("id");
+    expect(voided).toHaveLength(1);
+    await page.goto(oldUrl);
+    await expect(page.getByRole("heading", { name: "Facture annulée" })).toBeVisible();
+    await expect(page.getByLabel("Numéro à débiter")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Payer/ })).toHaveCount(0);
+    const token = new URL(oldUrl).pathname.split("/").pop();
+    const refused = await page.request.post("/api/payments", {
+      data: { token, channel: "mtn_momo", msisdn: "+237677102030" },
+    });
+    expect(refused.ok()).toBe(false);
+    await expectAccessible(page);
+
+    // Nouvelle facture au prix affiché sur le bouton.
+    await page.goto(`${root}/billing`);
+    await page.getByRole("radio", { name: /Starter/ }).first().click();
+    await page.getByRole("button", { name: /^Payer 29\s900\sFCFA$/ }).click();
+    await page.waitForURL(/\/pay\/[A-Za-z0-9]{32}$/);
+    expect(page.url()).not.toBe(oldUrl);
+    await expect(page.getByText(/^29\s900\sFCFA$/).first()).toBeVisible();
+  });
+
   test("paiement refusé (numéro en 99999) : message clair, nouvel essai possible", async ({ page }) => {
     await trialOrg(page, "Clinique Refus");
     await page.getByRole("radio", { name: /^Business\b/ }).first().click();

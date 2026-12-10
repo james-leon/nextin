@@ -97,6 +97,11 @@ export type BillingOverview = {
   plans: PlanOffer[];
   packs: QuotaPack[];
   invoices: InvoiceSummary[];
+  /**
+   * Facture d'abonnement ouverte (la plus récente) ; `current` = encore au prix actuel, donc réutilisée par
+   * `billing_checkout` pour la même formule et période. Absent avant la migration `20261210090000`.
+   */
+  open_invoice?: OpenInvoice | null;
   settings: {
     trial_days: number;
     grace_days: number;
@@ -142,4 +147,15 @@ export type InvoiceDocumentData = {
   manual_method?: "cash" | "transfer" | "cheque" | "mobile_money_offline" | null;
   buyer_snapshot: { name: string; phone: string | null; email: string | null; city: string | null };
   seller_snapshot: { legal_name: string; rc: string; niu: string; address: string; phone: string; email: string; footer: string };
+};
+
+/** Facture d'abonnement ouverte vue de la page Abonnement (`billing_overview.open_invoice`). */
+export type OpenInvoice = {
+  id: string;
+  number: string;
+  plan_id: string;
+  billing_period: BillingPeriod;
+  kind: "renewal" | "upgrade";
+  total_xaf: number;
+  current: boolean;
 };

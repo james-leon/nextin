@@ -188,20 +188,6 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"ad_events_202611": {
-                  Row: {
-                    "branch_id": string | null,"campaign_id": string,"client_event_id": string,"creative_id": string | null,"display_id": string | null,"id": number,"occurred_at": string,"received_at": string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "branch_id"?: string | null,"campaign_id": string,"client_event_id": string,"creative_id"?: string | null,"display_id"?: string | null,"id"?: never,"occurred_at": string,"received_at"?: string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
-                  }
-                  Update: {
-                    "branch_id"?: string | null,"campaign_id"?: string,"client_event_id"?: string,"creative_id"?: string | null,"display_id"?: string | null,"id"?: never,"occurred_at"?: string,"received_at"?: string,"surface"?: Database["public"]['Enums']["ad_surface"],"type"?: Database["public"]['Enums']["ad_event_type"]
-                  }
-                  Relationships: [
-                    
-                  ]
                 },"ad_events_202612": {
                   Row: {
                     "branch_id": string | null,"campaign_id": string,"client_event_id": string,"creative_id": string | null,"display_id": string | null,"id": number,"occurred_at": string,"received_at": string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
@@ -217,6 +203,20 @@ isOneToOne: false
                     
                   ]
                 },"ad_events_202701": {
+                  Row: {
+                    "branch_id": string | null,"campaign_id": string,"client_event_id": string,"creative_id": string | null,"display_id": string | null,"id": number,"occurred_at": string,"received_at": string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id"?: string | null,"campaign_id": string,"client_event_id": string,"creative_id"?: string | null,"display_id"?: string | null,"id"?: never,"occurred_at": string,"received_at"?: string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
+                  }
+                  Update: {
+                    "branch_id"?: string | null,"campaign_id"?: string,"client_event_id"?: string,"creative_id"?: string | null,"display_id"?: string | null,"id"?: never,"occurred_at"?: string,"received_at"?: string,"surface"?: Database["public"]['Enums']["ad_surface"],"type"?: Database["public"]['Enums']["ad_event_type"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ad_events_202702": {
                   Row: {
                     "branch_id": string | null,"campaign_id": string,"client_event_id": string,"creative_id": string | null,"display_id": string | null,"id": number,"occurred_at": string,"received_at": string,"surface": Database["public"]['Enums']["ad_surface"],"type": Database["public"]['Enums']["ad_event_type"]
                   }
@@ -1000,14 +1000,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "advertiser_id": string | null,"billing_period": Database["public"]['Enums']["billing_period"],"buyer_snapshot": NonNullable<Json>,"campaign_id": string | null,"discount_xaf": number,"due_at": string,"id": string,"issued_at": string,"kind": string,"lines": NonNullable<Json>,"number": string,"organization_id": string | null,"paid_at": string | null,"paid_channel": Database["public"]['Enums']["payment_channel"] | null,"period_end": string,"period_start": string,"plan_id": string | null,"quota_pack_id": string | null,"seller_snapshot": NonNullable<Json>,"status": Database["public"]['Enums']["invoice_status"],"subscription_id": string | null,"subtotal_xaf": number,"tax_xaf": number,"total_xaf": number,"vat_rate": number
+                    "advertiser_id": string | null,"billing_period": Database["public"]['Enums']["billing_period"],"buyer_snapshot": NonNullable<Json>,"campaign_id": string | null,"discount_xaf": number,"due_at": string,"id": string,"issued_at": string,"kind": string,"lines": NonNullable<Json>,"number": string,"organization_id": string | null,"paid_at": string | null,"paid_channel": Database["public"]['Enums']["payment_channel"] | null,"period_end": string,"period_start": string,"plan_id": string | null,"quota_pack_id": string | null,"seller_snapshot": NonNullable<Json>,"status": Database["public"]['Enums']["invoice_status"],"subscription_id": string | null,"subtotal_xaf": number,"tax_xaf": number,"total_xaf": number,"vat_rate": number,"void_reason": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "advertiser_id"?: string | null,"billing_period": Database["public"]['Enums']["billing_period"],"buyer_snapshot": NonNullable<Json>,"campaign_id"?: string | null,"discount_xaf"?: number,"due_at": string,"id"?: string,"issued_at"?: string,"kind": string,"lines": NonNullable<Json>,"number": string,"organization_id"?: string | null,"paid_at"?: string | null,"paid_channel"?: Database["public"]['Enums']["payment_channel"] | null,"period_end": string,"period_start": string,"plan_id"?: string | null,"quota_pack_id"?: string | null,"seller_snapshot": NonNullable<Json>,"status"?: Database["public"]['Enums']["invoice_status"],"subscription_id"?: string | null,"subtotal_xaf": number,"tax_xaf"?: number,"total_xaf": number,"vat_rate"?: number
+                    "advertiser_id"?: string | null,"billing_period": Database["public"]['Enums']["billing_period"],"buyer_snapshot": NonNullable<Json>,"campaign_id"?: string | null,"discount_xaf"?: number,"due_at": string,"id"?: string,"issued_at"?: string,"kind": string,"lines": NonNullable<Json>,"number": string,"organization_id"?: string | null,"paid_at"?: string | null,"paid_channel"?: Database["public"]['Enums']["payment_channel"] | null,"period_end": string,"period_start": string,"plan_id"?: string | null,"quota_pack_id"?: string | null,"seller_snapshot": NonNullable<Json>,"status"?: Database["public"]['Enums']["invoice_status"],"subscription_id"?: string | null,"subtotal_xaf": number,"tax_xaf"?: number,"total_xaf": number,"vat_rate"?: number,"void_reason"?: string | null
                   }
                   Update: {
-                    "advertiser_id"?: string | null,"billing_period"?: Database["public"]['Enums']["billing_period"],"buyer_snapshot"?: NonNullable<Json>,"campaign_id"?: string | null,"discount_xaf"?: number,"due_at"?: string,"id"?: string,"issued_at"?: string,"kind"?: string,"lines"?: NonNullable<Json>,"number"?: string,"organization_id"?: string | null,"paid_at"?: string | null,"paid_channel"?: Database["public"]['Enums']["payment_channel"] | null,"period_end"?: string,"period_start"?: string,"plan_id"?: string | null,"quota_pack_id"?: string | null,"seller_snapshot"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["invoice_status"],"subscription_id"?: string | null,"subtotal_xaf"?: number,"tax_xaf"?: number,"total_xaf"?: number,"vat_rate"?: number
+                    "advertiser_id"?: string | null,"billing_period"?: Database["public"]['Enums']["billing_period"],"buyer_snapshot"?: NonNullable<Json>,"campaign_id"?: string | null,"discount_xaf"?: number,"due_at"?: string,"id"?: string,"issued_at"?: string,"kind"?: string,"lines"?: NonNullable<Json>,"number"?: string,"organization_id"?: string | null,"paid_at"?: string | null,"paid_channel"?: Database["public"]['Enums']["payment_channel"] | null,"period_end"?: string,"period_start"?: string,"plan_id"?: string | null,"quota_pack_id"?: string | null,"seller_snapshot"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["invoice_status"],"subscription_id"?: string | null,"subtotal_xaf"?: number,"tax_xaf"?: number,"total_xaf"?: number,"vat_rate"?: number,"void_reason"?: string | null
                   }
                   Relationships: [
                     {
@@ -2709,6 +2709,9 @@ isOneToOne: false
 "invoice_document":
 { Args: { "p_invoice": string }; Returns: Json
                            },
+"invoice_price_current":
+{ Args: { "p_invoice": string }; Returns: boolean
+                           },
 "is_admin_account":
 { Args: { "p_user": string }; Returns: boolean
                            },
@@ -2750,7 +2753,8 @@ isOneToOne: false
 "subtotal_xaf": number,
 "tax_xaf": number,
 "total_xaf": number,
-"vat_rate": number
+"vat_rate": number,
+"void_reason": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -2787,7 +2791,8 @@ isOneToOne: false
 "subtotal_xaf": number,
 "tax_xaf": number,
 "total_xaf": number,
-"vat_rate": number
+"vat_rate": number,
+"void_reason": string | null
             }
                           SetofOptions: {
         from: "*"

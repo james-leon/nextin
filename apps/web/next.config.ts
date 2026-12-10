@@ -28,7 +28,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: contentTypeHeaders },
-      { source: "/((?!_next/static/|api/).*)", headers: documentHeaders },
+      // Images matricielles de /brand (logos des opérateurs) : aucun script possible, pas d'en-têtes de document non plus.
+      // Les SVG les gardent (un SVG ouvert seul est un document).
+      { source: "/((?!_next/static/|api/|brand/.+\\.png$).*)", headers: documentHeaders },
       {
         source: "/sw.js",
         headers: [
