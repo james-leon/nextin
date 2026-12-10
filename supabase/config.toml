@@ -252,23 +252,27 @@ otp_expiry = 600
 # Modèles NextIn (LOT 6b, maquette 26) générés par `pnpm auth:templates` ; à recopier dans le tableau de bord
 # Supabase pour le projet distant (docs/SUPABASE-EMAIL-TEMPLATES.md).
 [auth.email.template.magic_link]
-subject = "Votre code de connexion NextIn"
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}Your NextIn sign-in code{{ else }}Votre code de connexion NextIn{{ end }}"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.confirmation]
-subject = "Confirmez votre adresse e-mail NextIn"
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}Confirm your NextIn email address{{ else }}Confirmez votre adresse e-mail NextIn{{ end }}"
 content_path = "./supabase/templates/confirmation.html"
 
+[auth.email.template.invite]
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}You're invited to NextIn{{ else }}Invitation à rejoindre NextIn{{ end }}"
+content_path = "./supabase/templates/invite.html"
+
 [auth.email.template.recovery]
-subject = "Votre code NextIn pour un nouveau mot de passe"
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}Reset your NextIn password{{ else }}Réinitialisez votre mot de passe NextIn{{ end }}"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.email_change]
-subject = "Confirmez votre nouvelle adresse e-mail NextIn"
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}Confirm your new NextIn email address{{ else }}Confirmez votre nouvelle adresse e-mail NextIn{{ end }}"
 content_path = "./supabase/templates/email_change.html"
 
 [auth.email.template.reauthentication]
-subject = "Votre code de confirmation NextIn"
+subject = "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}Your NextIn confirmation code{{ else }}Votre code de confirmation NextIn{{ end }}"
 content_path = "./supabase/templates/reauthentication.html"
 
 # Uncomment to customize notification email template

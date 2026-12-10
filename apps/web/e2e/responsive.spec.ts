@@ -128,6 +128,14 @@ test.beforeAll(async () => {
         user: "wintek",
         primary: (p) => p.getByRole("button", { name: "Enregistrer le paiement" }),
       },
+      // LOT 6b (maquette v2 25) : console Wintek.
+      { name: "admin-home", path: "/admin", user: "wintek", primary: (p) => p.getByRole("link", { name: "Nouvel établissement" }) },
+      { name: "admin-subscription", path: `/admin/subscriptions/${billedSub!.id}`, user: "wintek" },
+      { name: "admin-plans", path: "/admin/plans", user: "wintek" },
+      { name: "admin-ads", path: "/admin/ads", user: "wintek" },
+      { name: "admin-settings", path: "/admin/settings", user: "wintek" },
+      // Liste des e-mails (l'aperçu est dans un cadre isolé, vérifié par admin-emails.spec.ts).
+      { name: "admin-emails", path: "/admin/emails", user: "wintek" },
       // Pages client (visiteur anonyme), barre d'onglets latérale à partir de 1024 px (R5).
       { name: "client-home", path: "/", user: "visitor" },
       { name: "client-scanner", path: "/scan", user: "visitor" },

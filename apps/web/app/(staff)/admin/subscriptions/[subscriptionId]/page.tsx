@@ -134,7 +134,8 @@ export default async function SubscriptionDetail({
                 // C1 : encaissement hors ligne d'une facture ouverte, ou détail du paiement manuel ; LOT 6b : annulation.
                 trailing={
                   i.status === "open" ? (
-                    <span className="flex items-center gap-4">
+                    // Téléphone : les deux actions l'une sous l'autre, pour garder le numéro lisible.
+                    <span className="flex flex-col items-end sm:flex-row sm:items-center" style={{ columnGap: "1rem" }}>
                       <VoidInvoiceButton invoiceId={i.id} number={i.number} subscriptionId={s.id} />
                       <Link
                         href={`/admin/invoices/${i.id}/payment`}

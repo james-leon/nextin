@@ -65,7 +65,7 @@ export default async function PlatformAdsLayout({ children }: { children: React.
         }}
       />
       <p className="px-4 text-footnote text-label-secondary">
-        <Link href="/admin/ads/packages" className="text-accent-text">
+        <Link href="/admin/ads/packages" className="inline-flex min-h-11 items-center text-accent-text">
           {tp("adsSettingsNote")}
         </Link>
       </p>

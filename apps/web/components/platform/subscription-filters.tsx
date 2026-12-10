@@ -54,7 +54,7 @@ export function SubscriptionFilters({
       <SearchField
         label={labels.search}
         clearLabel={labels.clear}
-        className="md:w-72"
+        className="md:w-72 lg:w-80"
         value={q}
         onValueChange={(text) => {
           setQ(text);

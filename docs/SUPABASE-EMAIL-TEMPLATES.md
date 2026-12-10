@@ -12,22 +12,25 @@ grand ou un seul bouton, pied de page gris. Toujours en clair.
 - Chaque fichier contient le français et l'anglais : l'anglais est choisi si le compte a choisi l'anglais à
   l'inscription (`{{ .Data.locale }}`), le français sinon (comptes créés par invitation ou par la console compris).
 - Variables Supabase utilisées : `{{ .Token }}` (code à 6 chiffres), `{{ .SiteURL }}` (icône et liens),
-  `{{ .TokenHash }}` (liens vers `/auth/confirm`). Aucune adresse en dur.
+  `{{ .TokenHash }}` et `{{ .RedirectTo }}` (liens vers `/auth/confirm`). Aucune adresse en dur.
 
-| Type Supabase | Fichier | Objet | Contenu |
-|---|---|---|---|
-| Magic Link | `magic_link.html` | Votre code de connexion NextIn | code de connexion (« Mot de passe oublié ? » compris) |
-| Confirm signup | `confirmation.html` | Confirmez votre adresse e-mail NextIn | bouton « Confirmer mon adresse » → `/auth/confirm?type=signup` |
-| Reset password | `recovery.html` | Votre code NextIn pour un nouveau mot de passe | code (non utilisé par l'application aujourd'hui, prêt) |
-| Change email address | `email_change.html` | Confirmez votre nouvelle adresse e-mail NextIn | bouton → `/auth/confirm?type=email_change` |
-| Reauthentication | `reauthentication.html` | Votre code de confirmation NextIn | code |
+| Type Supabase | Fichier | Contenu |
+|---|---|---|
+| Magic Link | `magic_link.html` | code de connexion à 6 chiffres, aussi pour « Mot de passe oublié ? » (puis `/reset-password`) |
+| Confirm signup | `confirmation.html` | « Confirmer mon adresse » → `{{ .RedirectTo }}` (`/auth/confirm?next=…` donné par `signUp`) |
+| Invite user | `invite.html` | « Accepter l'invitation » → `/auth/confirm?type=invite&next=/app` (invitation depuis le tableau de bord seulement ; celles du personnel partent par l'application) |
+| Reset password | `recovery.html` | « Choisir un mot de passe » → `/auth/confirm?type=recovery&next=/reset-password` (réinitialisation lancée depuis le tableau de bord) |
+| Change email address | `email_change.html` | « Confirmer la nouvelle adresse » → `/auth/confirm?type=email_change&next=/app/settings` |
+| Reauthentication | `reauthentication.html` | code de confirmation (changement de mot de passe sécurisé) |
 
-L'invitation Supabase (« Invite user ») n'est pas utilisée : les invitations du personnel partent par l'application
-(`sendInvitationEmail`).
+Objets : bilingues, avec la même condition que le corps (texte exact dans `supabase/config.toml`, à recopier tel quel),
+par exemple `{{ if eq (printf "%v" .Data.locale) "en" }}Your NextIn sign-in code{{ else }}Votre code de connexion NextIn{{ end }}`.
+
+Ces fichiers remplacent les anciens modèles `docs/auth-emails/` (supprimés).
 
 ## En local
 
-`supabase/config.toml` branche les cinq fichiers (`[auth.email.template.*]`) et règle `otp_expiry = 600` (10 minutes,
+`supabase/config.toml` branche les six fichiers (`[auth.email.template.*]`) et règle `otp_expiry = 600` (10 minutes,
 comme l'annoncent les e-mails). Après une modification : `pnpm auth:templates`, puis redémarrer Supabase
 (`pnpm db:start` après `supabase stop`) pour que l'authentification relise les fichiers.
 
@@ -35,14 +38,14 @@ comme l'annoncent les e-mails). Après une modification : `pnpm auth:templates`,
 
 Le tableau de bord ne lit pas `config.toml` : recopier une fois, puis à chaque changement des modèles.
 
-1. Supabase → **Authentication → Emails → Templates**.
-2. Pour chacun des cinq types ci-dessus : coller l'**objet** du tableau, puis le contenu complet du fichier
+1. **SMTP** : Authentication → Emails → SMTP Settings, avec Brevo ou Resend (domaine vérifié : SPF, DKIM, DMARC),
+   expéditeur `NextIn <no-reply@votre-domaine>`. Sans SMTP, Supabase n'envoie que quelques e-mails par heure.
+2. Supabase → **Authentication → Emails → Templates** : pour chacun des six types ci-dessus, coller l'**objet** de
+   `supabase/config.toml` (sans les barres obliques d'échappement `\"` → `"`), puis tout le fichier
    `supabase/templates/<type>.html` dans « Message body » (onglet Source), et enregistrer.
-3. **Authentication → Providers → Email** : « Email OTP Expiration » = **600** secondes (10 minutes), « Email OTP
-   Length » = 6.
+3. **Authentication → Providers → Email** : « Email OTP Expiration » = **600** secondes (les e-mails annoncent
+   10 minutes ; l'ancien modèle annonçait 1 heure), « Email OTP Length » = 6.
 4. **Authentication → URL Configuration** : « Site URL » = l'adresse publique de NextIn (même valeur que `APP_URL`),
-   utilisée pour l'icône et les liens.
-5. Envoyer un code de connexion à une adresse de test et vérifier : icône, code en grand, texte en français.
-
-Les objets sont en français (Supabase n'accepte qu'un objet par type) ; le corps passe en anglais pour les comptes en
-anglais.
+   « Redirect URLs » = `https://<domaine>/**`. L'icône et les liens en dépendent.
+5. Vérifier : créer un compte de test en français puis en anglais sur `/signup`, demander un code sur `/login`, ouvrir
+   les e-mails sur téléphone (Gmail, Outlook) : icône, code en grand ou bouton, bonne langue.

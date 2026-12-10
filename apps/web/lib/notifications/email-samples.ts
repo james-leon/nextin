@@ -112,7 +112,7 @@ export function emailSample(id: EmailSampleId, locale: NotifLocale): EmailConten
         plan: "Business",
         paid_on: "2026-11-18",
         method: "MTN MoMo",
-        legal: ["Winner Teknology", "RC RC/DLA/2021/A/1608"],
+        legal: ["Winner Teknology", "RC/DLA/2021/A/1608", "NIU M012345678901A"],
         invoice_link: `${base()}/app/o/exemple/billing/invoices/exemple`,
       });
     case "period-end":

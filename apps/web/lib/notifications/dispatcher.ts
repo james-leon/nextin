@@ -59,7 +59,7 @@ async function accountEmailExtra(admin: Admin, m: ClaimedAccountMessage): Promis
       plan: plan ? ((en ? plan.name_en : null) ?? plan.name) : ((en ? line?.label_en : null) ?? line?.label ?? null),
       paid_on: manual?.paid_on ?? (inv.paid_at ? new Date(inv.paid_at).toLocaleDateString("en-CA", { timeZone: "Africa/Douala" }) : null),
       method: paymentMethodLabel(manual?.method ?? inv.paid_channel, m.locale),
-      legal: [seller.legal_name || "Wintek", seller.rc ? `RC ${seller.rc}` : "", seller.niu ? `NIU ${seller.niu}` : ""].filter(Boolean),
+      legal: [seller.legal_name || "Wintek", seller.rc ?? "", seller.niu ? `NIU ${seller.niu}` : ""].filter(Boolean),
     };
   }
   if (m.kind === "quota_alert" && m.payload.resource) {
