@@ -87,7 +87,7 @@ export function PlanPicker({ orgId, plans, currentPlanId, status, paidPeriodRunn
   }
 
   return (
-    <section aria-labelledby="plans-title" className="flex flex-col gap-4">
+    <section id="plans" aria-labelledby="plans-title" className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3 px-4">
         <h2 id="plans-title" className="text-title3 font-bold">
           {t("plansTitle")}

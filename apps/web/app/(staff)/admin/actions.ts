@@ -342,6 +342,7 @@ export async function createOrganizationForClient(
     role: "org_admin",
     locale: v.locale,
     byWintek: true,
+    branch: v.branchName,
   });
   revalidatePath("/admin", "layout");
   return { ok: true, organizationId: result.organization_id, name: v.name, email: v.ownerEmail, mailSent, link: mailSent ? null : link };

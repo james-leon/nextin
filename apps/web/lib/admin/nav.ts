@@ -6,7 +6,7 @@ const SIDEBAR_DESTINATIONS = [
   /^\/app$/,
   /^\/app\/o\/[^/]+(\/(branches|practitioners|staff|ads|billing))?$/,
   /^\/ads(\/(redeem|campaigns|packages|cashiers))?$/,
-  /^\/admin(\/(plans|ads|settings))?$/,
+  /^\/admin(\/(plans|ads|emails|settings))?$/,
 ];
 
 export function isSidebarDestination(href: string): boolean {

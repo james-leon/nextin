@@ -120,12 +120,17 @@ export async function inviteMember(orgId: string, _prev: InviteResult | null, da
   });
   if (error || !token) return { ok: false, error: mapDbError(error) };
   // P2 : l'invitation part aussitôt par e-mail ; le lien reste proposé (WhatsApp, copie) en secours.
+  const branch = v.branchId
+    ? (await supabase.from("branches").select("name").eq("organization_id", orgId).eq("id", v.branchId).maybeSingle()).data?.name
+    : null;
   const { mailSent, link } = await sendInvitationEmail({
     to: v.email,
     token,
     organization: ctx.org.name,
     role: v.role,
     locale: ctx.org.default_locale,
+    inviter: ctx.session.fullName,
+    branch,
   });
   revalidatePath(`/app/o/${orgId}/staff`);
   return { ok: true, link, email: v.email, mailSent };

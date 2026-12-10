@@ -186,6 +186,25 @@ describe("messages de rendez-vous (M5b)", () => {
     const out = await sendJob(job({ event: "appointment_cancelled", channel: "sms", ticket: null, appointment: { ...appointment, status: "cancelled" } }), providers());
     expect(out).toMatchObject({ status: "sent", text: "NextIn : RDV du jeudi 5 novembre a 10:30 chez DOUALA CLINIC - Akwa annule." });
   });
+  it("e-mail (maquette 26) : carte date, adresse de l'agence pour le rappel, créneau demandé barré, calendrier", async () => {
+    const send = vi.fn(async () => ({ ok: true as const, messageId: "m" }));
+    const p = { ...providers(), email: { name: "console" as const, send } };
+    const contact = { id: "c1", phone_e164: null, email: "patient@example.cm", locale: "fr" as const, push_subscription: null, window_expires_at: null, opted_out: false };
+    const withRequest = { ...appointment, request_token: "Rq3QpL9vR2mT8wYz4b7K3Q", address: "Rond-point Makepe, Douala", requested_starts_at: "2026-11-05T08:00:00Z" };
+    await sendJob(job({ event: "appointment_reminder_day_before", channel: "email", contact, ticket: null, token: null, appointment: withRequest }), p);
+    const [, subject, text, html] = send.mock.calls[0] as unknown as [string, string, string, string];
+    expect(subject).toBe("Rappel : rendez-vous demain à 10:30");
+    expect(text).toContain("C'est demain");
+    expect(text).toContain("Jeu. 5 Nov. · 10:30");
+    expect(text).toContain("Rond-point Makepe, Douala");
+    expect(html).toContain("Voir mon rendez-vous");
+    await sendJob(job({ event: "request_modified", channel: "email", contact, ticket: null, token: null, appointment: withRequest }), p);
+    const [, , modified, modifiedHtml] = send.mock.calls[1] as unknown as [string, string, string, string];
+    expect(modified).toContain("Demandé\u00a0: jeu. 5 nov. · 09:00");
+    expect(modified).toContain("Proposé\u00a0: jeu. 5 nov. · 10:30");
+    expect(modifiedHtml).toContain("line-through");
+    expect(modified).toContain("http://localhost:3000/r/Rq3QpL9vR2mT8wYz4b7K3Q/calendar");
+  });
 });
 
 describe("demandes de rendez-vous (M9)", () => {

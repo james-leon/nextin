@@ -1,10 +1,12 @@
 import "server-only";
+import { absoluteUrl } from "@nextin/shared";
 import { YOUR_TURN_SMS_GUARD_SECONDS, retryDelaySeconds } from "@nextin/shared/notifications";
 import type { Json } from "@nextin/shared/database";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSecurityAlertKind, securityAlertEmail, type SecurityAlertDetail } from "@nextin/shared/security";
 import { recheckPendingPayments } from "@/lib/payments/service";
-import { sendAccountMessage, type ClaimedAccountMessage } from "./account";
+import { paymentMethodLabel } from "@nextin/shared/billing";
+import { sendAccountMessage, type AccountEmailExtra, type ClaimedAccountMessage } from "./account";
 import { getProviders, type Providers } from "./providers";
 import { sendJob, type ClaimedJob, type Outcome } from "./send";
 
@@ -35,10 +37,50 @@ async function processJob(admin: Admin, providers: Providers, job: ClaimedJob) {
   }
 }
 
+type SellerSnapshot = { legal_name?: string; rc?: string; niu?: string; address?: string };
+type InvoiceLine = { label?: string; label_en?: string | null };
+
+/** Détails de l'e-mail d'un message du compte (facture payée, extension de quota) : lus au moment de l'envoi. */
+async function accountEmailExtra(admin: Admin, m: ClaimedAccountMessage): Promise<AccountEmailExtra> {
+  if (m.channel !== "email") return {};
+  if (m.kind === "payment_confirmed" && m.payload.invoice_id) {
+    const { data: inv } = await admin
+      .from("invoices")
+      .select("paid_at, paid_channel, lines, seller_snapshot, plan:plans(name, name_en), manual:manual_payments(method, paid_on, cancelled_at)")
+      .eq("id", m.payload.invoice_id)
+      .maybeSingle();
+    if (!inv) return {};
+    const en = m.locale === "en";
+    const plan = inv.plan as { name: string; name_en: string | null } | null;
+    const manual = ((inv.manual ?? []) as { method: string; paid_on: string; cancelled_at: string | null }[]).find((p) => !p.cancelled_at);
+    const seller = (inv.seller_snapshot ?? {}) as SellerSnapshot;
+    const line = ((inv.lines ?? []) as InvoiceLine[])[0];
+    return {
+      plan: plan ? ((en ? plan.name_en : null) ?? plan.name) : ((en ? line?.label_en : null) ?? line?.label ?? null),
+      paid_on: manual?.paid_on ?? (inv.paid_at ? new Date(inv.paid_at).toLocaleDateString("en-CA", { timeZone: "Africa/Douala" }) : null),
+      method: paymentMethodLabel(manual?.method ?? inv.paid_channel, m.locale),
+      legal: [seller.legal_name || "Wintek", seller.rc ? `RC ${seller.rc}` : "", seller.niu ? `NIU ${seller.niu}` : ""].filter(Boolean),
+    };
+  }
+  if (m.kind === "quota_alert" && m.payload.resource) {
+    const { data: pack } = await admin
+      .from("quota_packs")
+      .select("quantity")
+      .eq("kind", m.payload.resource)
+      .eq("active", true)
+      .order("quantity", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    return { pack_quantity: pack?.quantity ?? null };
+  }
+  return {};
+}
+
 async function processAccountMessage(admin: Admin, providers: Providers, m: ClaimedAccountMessage) {
   let result;
   try {
-    result = await sendAccountMessage(m, providers);
+    const extra = await accountEmailExtra(admin, m).catch(() => ({}));
+    result = await sendAccountMessage(m, providers, extra);
   } catch (e) {
     result = { status: "failed" as const, error: (e as Error).message, retryIn: m.attempt < 3 ? retryDelaySeconds(m.attempt) : null };
   }
@@ -50,7 +92,7 @@ async function processAccountMessage(admin: Admin, providers: Providers, m: Clai
   });
 }
 
-type ClaimedSecurityAlert = { id: string; kind: string; detail: SecurityAlertDetail; to_email: string; locale: string; attempt: number };
+type ClaimedSecurityAlert = { id: string; kind: string; detail: SecurityAlertDetail; to_email: string; locale: string; attempt: number; created_at?: string };
 
 /** Alerte de sécurité (S3) : e-mail seulement, trois essais. */
 async function processSecurityAlert(admin: Admin, providers: Providers, a: ClaimedSecurityAlert) {
@@ -58,8 +100,11 @@ async function processSecurityAlert(admin: Admin, providers: Providers, a: Claim
   let error: string | null = null;
   try {
     if (!isSecurityAlertKind(a.kind)) throw new Error("unknown_kind");
-    const mail = securityAlertEmail(a.kind, a.locale === "en" ? "en" : "fr", a.detail ?? {});
-    const r = await providers.email.send(a.to_email, mail.subject, mail.text);
+    const mail = securityAlertEmail(a.kind, a.locale === "en" ? "en" : "fr", a.detail ?? {}, {
+      link: absoluteUrl("/app/settings/security"),
+      at: a.created_at,
+    });
+    const r = await providers.email.send(a.to_email, mail.subject, mail.text, mail.html);
     status = r.ok ? "sent" : "failed";
     error = r.ok ? null : (r.error ?? "send_failed");
   } catch (e) {

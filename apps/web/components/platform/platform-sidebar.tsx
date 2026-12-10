@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, CreditCard, Layers, Megaphone, SlidersHorizontal, UserRound } from "lucide-react";
+import { ChevronLeft, CreditCard, Layers, Mail, Megaphone, SlidersHorizontal, UserRound } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { ListIcon, ListRow, ListSection } from "@/components/ui/list";
 import { cn } from "@/lib/cn";
@@ -14,6 +14,7 @@ const ITEMS = [
   { key: "subscriptions", href: "/admin", icon: CreditCard, color: "var(--brand-tile)" },
   { key: "plans", href: "/admin/plans", icon: Layers, color: "var(--icon-indigo)" },
   { key: "ads", href: "/admin/ads", icon: Megaphone, color: "var(--orange-fill)" },
+  { key: "emails", href: "/admin/emails", icon: Mail, color: "var(--accent-fill)" },
   { key: "settings", href: "/admin/settings", icon: SlidersHorizontal, color: "var(--icon-gray)" },
 ] as const;
 

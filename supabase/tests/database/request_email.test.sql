@@ -6,7 +6,7 @@ create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 grant execute on function public.create_organization(text, text, public.org_type, text, integer) to authenticated;
 
-select plan(40);
+select plan(42);
 alter table public.branch_settings alter column customer_name_mode set default 'off';
 
 create schema tests;
@@ -159,6 +159,12 @@ select ok(not exists (select 1 from public.notification_contacts where appointme
   and channel = 'whatsapp'), 'aucun contact WhatsApp pour le numéro donné à l''accueil');
 select is(public.appointment_notification_view((tests.v('acceptA') -> 'appointment' ->> 'id')::uuid) ->> 'request_token', tests.token('A'),
   'messages du rendez-vous : lien vers la page de la demande');
+-- LOT 6b : adresse de l'agence (rappels) et créneau demandé (« Demandé » barré) pour les e-mails.
+update public.branches set address = 'Rond-point Makepe', city = 'Douala' where id = tests.id('branch');
+select is(public.appointment_notification_view((tests.v('acceptA') -> 'appointment' ->> 'id')::uuid) ->> 'address', 'Rond-point Makepe, Douala',
+  'e-mails : adresse de l''agence');
+select is((public.appointment_notification_view((tests.v('acceptA') -> 'appointment' ->> 'id')::uuid) ->> 'requested_starts_at')::timestamptz,
+  tests.slot(2, '09:00'), 'e-mails : créneau demandé par le patient');
 select is((select count(*)::integer from jsonb_array_elements(public.claim_notification_jobs(100)) j
   where j -> 'contact' ->> 'email' = 'awa.ngo@exemple.cm'), 2, 'expéditeur : adresse transmise pour les e-mails dus');
 
